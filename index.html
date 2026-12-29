@@ -485,6 +485,31 @@ table.tbl tr.total td{font-weight:800;border-bottom:0;color:var(--accent);font-s
 .rec-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .rec-actions .btn-soft{flex:1 1 auto}
 .rec-actions .btn-soft.book{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+/* v3.9: 추천 관광명소 카드 · 일정에 추가/바꾸기 시트 */
+.rec-item.att{border-left:4px solid var(--c-sight)}
+.rec-item.att.added{border-left-color:var(--accent)}
+.rec-actions .btn-soft.add{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:800}
+.rec-actions .btn-soft.add.on{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:800}
+.rec-actions .btn-soft.add:disabled{cursor:default}
+.rec-actions .btn-soft.swap{background:var(--blue-soft);border-color:transparent;color:var(--blue);font-weight:800}
+.rec-actions .btn-soft.detail{flex:0 0 auto;min-width:56px;padding:0 10px}
+.att-box{max-width:460px}
+.att-title{margin:0 0 4px!important;font-size:16.5px;line-height:1.35;word-break:keep-all}
+.att-guide{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 10px;word-break:keep-all}
+.att-list{display:grid;gap:8px}
+.att-opt{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+.att-opt:active{transform:scale(.985);background:var(--surface-2)}
+.att-opt.now{border:1.5px solid var(--blue);background:var(--blue-soft)}
+.att-opt .ao-day{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--blue);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 7px;white-space:nowrap}
+.att-opt.now .ao-day{border-color:var(--blue)}
+.att-opt .ao-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.att-opt .ao-name{font-size:14px;font-weight:800;word-break:break-word}
+.att-opt .ao-sub{font-size:12px;font-weight:600;color:var(--muted);word-break:break-word}
+.att-opt .ao-go{flex:0 0 auto;color:var(--accent);font-weight:800;font-size:12.5px;white-space:nowrap}
+.att-opt.now .ao-go{color:var(--blue)}
+.att-opt:disabled{opacity:.55;cursor:default}
+.att-note{font-size:11.5px;color:var(--muted);line-height:1.45;margin:2px 0 0}
+.att-empty{font-size:13px;color:var(--muted);padding:14px 12px;border:1px dashed var(--line);border-radius:12px;text-align:center;line-height:1.55}
 
 /* v3: 예약 시트 */
 .bk-box{max-width:460px}
@@ -571,6 +596,26 @@ body[data-tab]:not([data-tab="setup"]) .share-note{display:none}
 .acc-arrow{flex:0 0 auto;color:var(--accent);font-weight:800;font-size:14px;line-height:1}
 .acc-body{padding:10px 12px 12px;border-top:1px solid var(--line)}
 .acc-body .gsec:last-child{margin-bottom:0}
+/* v3.9: 여행 실전 가이드 — 출국·입국·대중교통(블루) · 구글 번역기(그린) 컬러 테두리 강조 */
+#acc-airport{border:2px solid var(--blue);background:var(--blue-soft)}
+#acc-airport .acc-head{color:var(--blue)}
+#acc-airport .acc-h-sub{color:var(--blue)}
+#acc-airport .acc-arrow{color:var(--blue)}
+#acc-airport .acc-body{border-top-color:var(--blue)}
+#acc-translate{border:2px solid var(--accent);background:var(--accent-soft)}
+#acc-translate .acc-head{color:var(--accent)}
+#acc-translate .acc-h-sub{color:var(--accent)}
+#acc-translate .acc-arrow{color:var(--accent)}
+#acc-translate .acc-body{border-top-color:var(--accent)}
+#acc-translate .tr-link{border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);font-weight:800}
+.tr-now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tr-big{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:58px;padding:10px 12px;border-radius:12px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);text-decoration:none;text-align:left}
+.tr-big.back{background:var(--surface);color:var(--accent)}
+.tr-big:active{transform:scale(.98)}
+.tr-big-t{font-size:14px;font-weight:800;line-height:1.25;word-break:keep-all}
+.tr-big-s{font-size:11.5px;font-weight:700;line-height:1.25;word-break:keep-all}
+.tr-now-note{font-size:12px;font-weight:600;color:var(--muted);line-height:1.5;margin:8px 0 0;word-break:keep-all}
+.tr-sub-h{font-size:12.5px;font-weight:800;color:var(--muted);margin:12px 0 0}
 
 /* 지역별 에티켓 — 이번 여행지 카드 펼침 · 나머지 접힘 */
 .et-card .et-head{width:100%;min-height:48px;padding:0;margin:0;border:0;background:transparent;color:var(--ink);font-family:inherit;font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer}
@@ -907,7 +952,7 @@ table.pm-menu td:last-child{text-align:right;white-space:nowrap;font-weight:800;
     </div>
     <div class="card" id="rec-card">
       <div class="row-between" style="margin-bottom:4px">
-        <h2 style="margin:0">추천 식사 · 추천 숙소</h2>
+        <h2 style="margin:0">추천 식사 · 숙소 · 관광명소</h2>
         <span class="muted" id="rec-count"></span>
       </div>
       <p class="rec-note">선택한 여행지 기준 <b>참고 시세</b>예요 · 방문·예약 전 최신 가격과 영업시간을 꼭 확인하세요.<br><b>★ 4.5</b> = 구글 지도 실측 평점 · <b>★ 참고</b> = 실측 평점 미확인(참고용)</p>
@@ -917,6 +962,9 @@ table.pm-menu td:last-child{text-align:right;white-space:nowrap;font-weight:800;
       <div id="rec-foods"></div>
       <h3 class="sub-h" id="rec-hotel-h">추천 숙소</h3>
       <div id="rec-hotels"></div>
+      <h3 class="sub-h" id="rec-attr-h">추천 관광명소</h3>
+      <p class="rec-note" id="rec-attr-note"><b>+ 일정에 추가</b>로 원하는 날의 알맞은 시간대에 넣거나, <b>일정 바꾸기</b>로 그날 일정의 다른 장소와 바로 바꿀 수 있어요.</p>
+      <div id="rec-attractions"></div>
     </div>
   </section>
 
@@ -1064,12 +1112,6 @@ table.pm-menu td:last-child{text-align:right;white-space:nowrap;font-weight:800;
     </div>
 
     <div class="card">
-      <h2>지역별 에티켓 &amp; 맞춤 물품</h2>
-      <p class="muted" style="margin:0 0 10px">이번 여행지와 같은 권역은 <b>이번 여행지</b> 표시로 먼저 펼쳐 보여요 · 다른 지역 카드는 눌러서 펼칠 수 있어요.</p>
-      <div id="etiquette-list"></div>
-    </div>
-
-    <div class="card">
       <h2>여행 실전 가이드</h2>
       <div class="acc" id="acc-airport">
         <button type="button" class="acc-head" onclick="toggleAcc('acc-airport')" aria-expanded="false" aria-controls="acc-airport-body">
@@ -1109,26 +1151,35 @@ table.pm-menu td:last-child{text-align:right;white-space:nowrap;font-weight:800;
       </div>
       <div class="acc" id="acc-translate">
         <button type="button" class="acc-head" onclick="toggleAcc('acc-translate')" aria-expanded="false" aria-controls="acc-translate-body">
-          <span>구글 번역기 원탭 연결</span><span class="acc-h-sub">12개 언어</span><span class="acc-arrow" aria-hidden="true">▾</span>
+          <span>구글 번역기 원탭 연결</span><span class="acc-h-sub" id="tr-acc-sub">현지어 자동</span><span class="acc-arrow" aria-hidden="true">▾</span>
         </button>
         <div class="acc-body" id="acc-translate-body" hidden>
-          <p class="muted" style="margin:0 0 8px">현지 언어를 누르면 구글 번역이 열려요. 한국어를 현지어로, 현지어를 한국어로 바로 번역하세요.</p>
-          <div class="tr-grid">
-            <a class="tr-link" href="https://translate.google.com/?sl=ko&tl=en" target="_blank" rel="noopener"><span>영어</span><small>English</small></a>
-            <a class="tr-link" href="https://translate.google.com/?sl=ko&tl=ja" target="_blank" rel="noopener"><span>일본어</span><small>日本語</small></a>
-            <a class="tr-link" href="https://translate.google.com/?sl=ko&tl=zh-TW" target="_blank" rel="noopener"><span>중국어 번체</span><small>繁體中文</small></a>
-            <a class="tr-link" href="https://translate.google.com/?sl=ko&tl=zh-CN" target="_blank" rel="noopener"><span>중국어 간체</span><small>简体中文</small></a>
-            <a class="tr-link" href="https://translate.google.com/?sl=ko&tl=th" target="_blank" rel="noopener"><span>태국어</span><small>ไทย</small></a>
-            <a class="tr-link" href="https://translate.google.com/?sl=ko&tl=vi" target="_blank" rel="noopener"><span>베트남어</span><small>Tiếng Việt</small></a>
-            <a class="tr-link" href="https://translate.google.com/?sl=ko&tl=fr" target="_blank" rel="noopener"><span>프랑스어</span><small>Français</small></a>
-            <a class="tr-link" href="https://translate.google.com/?sl=ko&tl=es" target="_blank" rel="noopener"><span>스페인어</span><small>Español</small></a>
-            <a class="tr-link" href="https://translate.google.com/?sl=ko&tl=it" target="_blank" rel="noopener"><span>이탈리아어</span><small>Italiano</small></a>
-            <a class="tr-link" href="https://translate.google.com/?sl=ko&tl=de" target="_blank" rel="noopener"><span>독일어</span><small>Deutsch</small></a>
-            <a class="tr-link" href="https://translate.google.com/?sl=ko&tl=tr" target="_blank" rel="noopener"><span>튀르키예어</span><small>Türkçe</small></a>
-            <a class="tr-link" href="https://translate.google.com/?sl=ko&tl=ar" target="_blank" rel="noopener"><span>아랍어</span><small>العربية</small></a>
+          <p class="muted" style="margin:0 0 8px">이번 여행지 국가 언어로 바로 열려요. 한국어 → 현지어, 현지어 → 한국어 두 버튼을 원탭으로 쓰세요.</p>
+          <div class="tr-now" id="tr-now"></div>
+          <p class="tr-now-note" id="tr-now-note"></p>
+          <h3 class="tr-sub-h">다른 언어로 번역</h3>
+          <div class="tr-grid" id="tr-grid">
+            <a class="tr-link" data-tl="en" href="https://translate.google.com/?sl=ko&tl=en&op=translate" target="_blank" rel="noopener"><span>영어</span><small>English</small></a>
+            <a class="tr-link" data-tl="ja" href="https://translate.google.com/?sl=ko&tl=ja&op=translate" target="_blank" rel="noopener"><span>일본어</span><small>日本語</small></a>
+            <a class="tr-link" data-tl="zh-TW" href="https://translate.google.com/?sl=ko&tl=zh-TW&op=translate" target="_blank" rel="noopener"><span>중국어 번체</span><small>繁體中文</small></a>
+            <a class="tr-link" data-tl="zh-CN" href="https://translate.google.com/?sl=ko&tl=zh-CN&op=translate" target="_blank" rel="noopener"><span>중국어 간체</span><small>简体中文</small></a>
+            <a class="tr-link" data-tl="th" href="https://translate.google.com/?sl=ko&tl=th&op=translate" target="_blank" rel="noopener"><span>태국어</span><small>ไทย</small></a>
+            <a class="tr-link" data-tl="vi" href="https://translate.google.com/?sl=ko&tl=vi&op=translate" target="_blank" rel="noopener"><span>베트남어</span><small>Tiếng Việt</small></a>
+            <a class="tr-link" data-tl="fr" href="https://translate.google.com/?sl=ko&tl=fr&op=translate" target="_blank" rel="noopener"><span>프랑스어</span><small>Français</small></a>
+            <a class="tr-link" data-tl="es" href="https://translate.google.com/?sl=ko&tl=es&op=translate" target="_blank" rel="noopener"><span>스페인어</span><small>Español</small></a>
+            <a class="tr-link" data-tl="it" href="https://translate.google.com/?sl=ko&tl=it&op=translate" target="_blank" rel="noopener"><span>이탈리아어</span><small>Italiano</small></a>
+            <a class="tr-link" data-tl="de" href="https://translate.google.com/?sl=ko&tl=de&op=translate" target="_blank" rel="noopener"><span>독일어</span><small>Deutsch</small></a>
+            <a class="tr-link" data-tl="tr" href="https://translate.google.com/?sl=ko&tl=tr&op=translate" target="_blank" rel="noopener"><span>튀르키예어</span><small>Türkçe</small></a>
+            <a class="tr-link" data-tl="ar" href="https://translate.google.com/?sl=ko&tl=ar&op=translate" target="_blank" rel="noopener"><span>아랍어</span><small>العربية</small></a>
           </div>
         </div>
       </div>
+    </div>
+
+    <div class="card">
+      <h2>지역별 에티켓 &amp; 맞춤 물품</h2>
+      <p class="muted" style="margin:0 0 10px">이번 여행지와 같은 권역은 <b>이번 여행지</b> 표시로 먼저 펼쳐 보여요 · 다른 지역 카드는 눌러서 펼칠 수 있어요.</p>
+      <div id="etiquette-list"></div>
     </div>
 
     <div class="card">
@@ -1338,6 +1389,19 @@ table.pm-menu td:last-child{text-align:right;white-space:nowrap;font-weight:800;
   <div class="ph-modal-nav">
     <button class="ph-nav-btn" type="button" id="ph-prev" onclick="phraseNav(-1)">← 이전 표현</button>
     <button class="ph-nav-btn" type="button" id="ph-next" onclick="phraseNav(1)">다음 표현 →</button>
+  </div>
+</div>
+
+<!-- v3.9: 추천 관광명소 — 일정에 추가(날 선택) · 일정 바꾸기(장소 선택) 시트 -->
+<div class="modal" id="att-modal" onclick="closeAtt(event)">
+  <div class="modal-box att-box" role="dialog" aria-modal="true" aria-labelledby="att-title" onclick="event.stopPropagation()">
+    <div class="bk-head">
+      <span class="bk-kind" id="att-kind">추천 관광명소</span>
+      <button class="sm-btn" type="button" onclick="closeAtt()">닫기</button>
+    </div>
+    <h3 class="att-title" id="att-title"></h3>
+    <p class="att-guide" id="att-guide"></p>
+    <div class="att-list" id="att-list"></div>
   </div>
 </div>
 
@@ -4604,7 +4668,58 @@ function renderGuide(){
   renderEtiquette();
   renderFx();
   renderPhrases();
+  renderTranslateLinks();
 }
+/* ── v3.9: 구글 번역기 원탭 — 여행지 국가(34개국) 언어로 자동 연결 ── */
+const COUNTRY_TRANS = {
+  "한국": ["ko", "한국어"], "일본": ["ja", "일본어"], "대만": ["zh-TW", "중국어(번체)"], "홍콩": ["zh-TW", "중국어(번체)"], "마카오": ["zh-TW", "중국어(번체)"],
+  "태국": ["th", "태국어"], "베트남": ["vi", "베트남어"], "싱가포르": ["en", "영어"], "인도네시아": ["id", "인도네시아어"], "필리핀": ["tl", "필리핀어"],
+  "말레이시아": ["ms", "말레이어"], "인도": ["hi", "힌디어"], "프랑스": ["fr", "프랑스어"], "영국": ["en", "영어"], "이탈리아": ["it", "이탈리아어"],
+  "스페인": ["es", "스페인어"], "포르투갈": ["pt", "포르투갈어"], "체코": ["cs", "체코어"], "오스트리아": ["de", "독일어"], "헝가리": ["hu", "헝가리어"],
+  "스위스": ["de", "독일어"], "네덜란드": ["nl", "네덜란드어"], "그리스": ["el", "그리스어"], "튀르키예": ["tr", "튀르키예어"], "독일": ["de", "독일어"],
+  "크로아티아": ["hr", "크로아티아어"], "미국": ["en", "영어"], "캐나다": ["en", "영어"], "멕시코": ["es", "스페인어"], "호주": ["en", "영어"],
+  "뉴질랜드": ["en", "영어"], "아랍에미리트": ["ar", "아랍어"], "카타르": ["ar", "아랍어"], "이집트": ["ar", "아랍어"]
+};
+function transLangForDest(destName){
+  const p = findPreset(destName);
+  const c = p ? (p.country || "") : "";
+  const hit = COUNTRY_TRANS[c];
+  if(hit) return { code: hit[0], label: hit[1], country: c };
+  return { code: "en", label: "영어", country: "" };
+}
+function trUrl(sl, tl){ return "https://translate.google.com/?sl=" + sl + "&tl=" + tl + "&op=translate"; }
+function renderTranslateLinks(){
+  const box = document.getElementById("tr-now");
+  if(!box) return;
+  const t = getTrip();
+  const destD = t ? (destinationsOf(t)[0] || mainDestSafe()) : mainDestSafe();
+  const destName = destD ? destD.name : "후쿠오카";
+  const L = transLangForDest(destName);
+  let code = L.code, locLabel = L.label, note = "";
+  if(code === "ko"){
+    code = "en"; locLabel = "영어";
+    note = josa(destName, "는") + " 국내 여행지예요 · 기본으로 영어 ↔ 한국어 번역을 열어 둬요. 아래에서 다른 언어를 고를 수 있어요.";
+  } else if(!L.country){
+    note = josa(destName, "는") + " 추천 목록에 없는 여행지라 기본 영어로 열어요. 아래에서 다른 언어를 고를 수 있어요.";
+  } else {
+    note = destName + " 여행지(" + L.country + ")의 현지 언어는 " + locLabel + " · 버튼을 누르면 구글 번역이 " + locLabel + "로 바로 열려요.";
+  }
+  box.innerHTML =
+    '<a class="tr-big go" id="tr-ko-local" data-sl="ko" data-tl="' + esc(code) + '" href="' + trUrl("ko", code) + '" target="_blank" rel="noopener">' +
+      '<span class="tr-big-t">한국어 → ' + esc(locLabel) + '</span>' +
+      '<span class="tr-big-s">한국어를 ' + esc(locLabel) + '로 번역</span>' +
+    '</a>' +
+    '<a class="tr-big back" id="tr-local-ko" data-sl="' + esc(code) + '" data-tl="ko" href="' + trUrl(code, "ko") + '" target="_blank" rel="noopener">' +
+      '<span class="tr-big-t">' + esc(locLabel) + ' → 한국어</span>' +
+      '<span class="tr-big-s">' + esc(locLabel) + '를 한국어로 번역</span>' +
+    '</a>';
+  const noteEl = document.getElementById("tr-now-note"); if(noteEl) noteEl.textContent = note;
+  const subEl = document.getElementById("tr-acc-sub"); if(subEl) subEl.textContent = locLabel + " 자동";
+  document.querySelectorAll("#tr-grid .tr-link").forEach(function(a){
+    a.hidden = (a.dataset.tl === code);
+  });
+}
+
 /* =====================================================================
    8-3) v3: 추천 식사 · 추천 숙소 (도시별) + 일정에 담기 + 예약 시트
    ===================================================================== */
@@ -4677,16 +4792,187 @@ function addRecToPlan(cityName, kind, idx){
   renderBudget();
   placementToast(placed, ns, false);
 }
+/* ── v3.9: 추천 관광명소 — 일정에 추가(날 선택) · 일정 바꾸기(교체) · 상세 ── */
+const ATTR_SKIP_TRANSIT = /(도착|출국|귀국|공항|반납|출발|복귀|픽업|→)/;
+const ATTR_SKIP_MEAL = /(점심|저녁|조식|아침|브런치|먹거리|먹방|식사|식당|라멘|덮밥|히츠마부시|면선|딤섬)/;
+let attCtx = null;
+function attractionList(p){
+  if(!p || !Array.isArray(p.pool)) return [];
+  const out = [];
+  p.pool.forEach(function(it, i){
+    const title = String((it && it.title) || "");
+    if(!title) return;
+    if(ATTR_SKIP_TRANSIT.test(title) || ATTR_SKIP_MEAL.test(title)) return;
+    out.push({ idx: i, item: it });
+  });
+  return out;
+}
+function attractionEntry(cityName, idx){
+  const p = findPreset(cityName);
+  const item = (p && p.pool) ? p.pool[idx] : null;
+  if(!p || !item) return null;
+  const fk = fukuokaKeyForItem("pool", item, cityName);
+  return { rid: fk ? "fk:" + fk : "c:" + cityName + ":pool:" + idx, kind: "pool", idx: idx, city: cityName, fkey: fk, lat: item.lat, lng: item.lng };
+}
+function attractionDaysOf(t, item){
+  const out = [];
+  if(!t || !item) return out;
+  t.days.forEach(function(d, di){
+    if((d.stops || []).some(function(s){ return s.title === item.title; })) out.push(di);
+  });
+  return out;
+}
+function attractionStop(cityName, idx){
+  const p = findPreset(cityName);
+  const item = (p && p.pool) ? p.pool[idx] : null;
+  if(!item) return null;
+  return {
+    id: "s_" + Date.now() + "_" + Math.floor(Math.random() * 1e4),
+    time: "",
+    title: item.title,
+    short: item.short || shortFromTitle(item.title),
+    memo: String(item.memo || ""),
+    cost: Number(item.cost) || 0,
+    lat: item.lat,
+    lng: item.lng,
+    city: cityName,
+    done: false
+  };
+}
+function attItemOf(ctx){
+  if(!ctx) return null;
+  const p = findPreset(ctx.city);
+  return (p && p.pool) ? p.pool[ctx.idx] : null;
+}
+function scrollStopIntoView(sid){
+  requestAnimationFrame(function(){
+    const el = document.querySelector('#plan-list .stop[data-sid="' + String(sid) + '"]');
+    if(el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+function openAttractionDetail(cityName, idx){
+  const e = attractionEntry(cityName, idx);
+  if(!e) return;
+  const d = detailFromEntry(e);
+  placeStack = [];
+  placeCtx = { detail: d, dayIdx: curDayIdx, stopIdx: -1, hasNext: false, hasPin: false, stopId: "" };
+  renderPlaceModal(d, { hasNext: false, hasPin: false });
+  const box = document.querySelector("#place-modal .pm-box"); if(box) box.scrollTop = 0;
+  document.getElementById("place-modal").classList.add("open");
+}
+function openAttAdd(cityName, idx){
+  const t = getTrip(); if(!t) return;
+  const p = findPreset(cityName);
+  const item = (p && p.pool) ? p.pool[idx] : null; if(!item) return;
+  attCtx = { mode: "add", city: cityName, idx: idx };
+  document.getElementById("att-kind").textContent = "추천 관광명소 · 일정에 추가";
+  document.getElementById("att-title").textContent = "‘" + item.title + "’ 어느 날에 추가할까요?";
+  document.getElementById("att-guide").textContent = "고른 날의 가장 알맞은 시간대·최단 동선 자리에 넣고, 시간·이동시간·약도·지도·길찾기를 바로 다시 계산해요.";
+  const inDays = attractionDaysOf(t, item);
+  const list = document.getElementById("att-list");
+  list.innerHTML = t.days.map(function(d, di){
+    const has = inDays.indexOf(di) >= 0;
+    const cl = dayCityLabelOf(t, d);
+    const isNow = di === curDayIdx;
+    const sub = (isNow ? "지금 보는 날 · " : "") + (d.stops ? d.stops.length : 0) + "곳" + (cl ? " · " + cl : "") + (has ? " · 이미 이 명소가 있어요" : "");
+    return '<button class="att-opt ' + (isNow ? "now" : "") + '" type="button" data-day="' + di + '" ' + (has ? "disabled " : "") + 'onclick="confirmAttAdd(' + di + ')">' +
+      '<span class="ao-day">' + (di + 1) + '일차 · ' + esc(d.label || "") + '</span>' +
+      '<span class="ao-main"><span class="ao-name">' + (has ? '일정에 있음' : (isNow ? '지금 보는 날에 추가' : '이 날에 추가')) + '</span><span class="ao-sub">' + esc(sub) + '</span></span>' +
+      '<span class="ao-go" aria-hidden="true">' + (has ? '✓' : '추가 →') + '</span>' +
+    '</button>';
+  }).join("");
+  document.getElementById("att-modal").classList.add("open");
+  const box = document.querySelector("#att-modal .modal-box"); if(box) box.scrollTop = 0;
+}
+function confirmAttAdd(dayIdx){
+  const t = getTrip(); const ctx = attCtx; if(!t || !ctx) return;
+  const item = attItemOf(ctx); if(!item) return;
+  const day = t.days[dayIdx]; if(!day) return;
+  const dup = attractionDaysOf(t, item);
+  if(dup.length){
+    closeAtt();
+    showToast("이 명소는 이미 " + dup.map(function(d){ return (d + 1); }).join("·") + "일차 일정에 있어요 · 다른 곳과 바꾸려면 ‘일정 바꾸기’를 눌러 주세요");
+    return;
+  }
+  const ns = attractionStop(ctx.city, ctx.idx); if(!ns) return;
+  curDayIdx = dayIdx;
+  const placed = placeNewStop(day, ns, { manual: false });
+  selectedStopId = ns.id;
+  closeAtt();
+  recNotice = (dayIdx + 1) + "일차 " + (placed.idx + 1) + "번 · " + ns.time + "에 '" + item.title + "'" + josaP(item.title, "을") + " 추가했어요 · 시간·이동시간·약도·지도·길찾기를 다시 계산했어요.";
+  saveTrips();
+  renderPlan();
+  renderBudget();
+  showToast("✨ " + (dayIdx + 1) + "일차 최단 동선 " + (placed.idx + 1) + "번 · " + fmtHM(placed.startMin) + "에 '" + item.title + "' 추가 · 시간 배지를 누르면 수정");
+  scrollStopIntoView(ns.id);
+}
+function openAttSwap(cityName, idx){
+  const t = getTrip(); if(!t) return;
+  const p = findPreset(cityName);
+  const item = (p && p.pool) ? p.pool[idx] : null; if(!item) return;
+  attCtx = { mode: "swap", city: cityName, idx: idx };
+  const day = t.days[curDayIdx];
+  document.getElementById("att-kind").textContent = "추천 관광명소 · 일정 바꾸기";
+  document.getElementById("att-title").textContent = "‘" + item.title + "’로 바꿀 일정을 골라 주세요";
+  document.getElementById("att-guide").textContent = (curDayIdx + 1) + "일차 일정의 장소를 누르면 같은 자리에서 바로 바뀌고, 시간·이동시간·약도·지도·길찾기를 다시 계산해요.";
+  const list = document.getElementById("att-list");
+  const swapable = [];
+  (day && day.stops ? day.stops : []).forEach(function(s, si){
+    if(isArrivalStop(s) || isDepartureStop(s)) return;
+    swapable.push({ s: s, si: si });
+  });
+  if(!swapable.length){
+    list.innerHTML = '<div class="att-empty">이 날에는 바꿀 수 있는 장소가 없어요.<br>위 일차 칩에서 다른 날을 고르거나 ‘+ 일정에 추가’를 눌러 보세요.</div>';
+  } else {
+    list.innerHTML = swapable.map(function(o){
+      const s = o.s;
+      const same = s.title === item.title;
+      return '<button class="att-opt" type="button" data-stop="' + o.si + '" ' + (same ? "disabled " : "") + 'onclick="confirmAttSwap(' + o.si + ')">' +
+        '<span class="ao-day mono">' + (o.si + 1) + '번</span>' +
+        '<span class="ao-main"><span class="ao-name">' + esc(s.title) + '</span><span class="ao-sub">' + esc(s.time || "시간 미정") + ' · ' + (s.cost > 0 ? esc(fmt(s.cost)) + "/인" : "무료") + (same ? " · 이미 이 명소예요" : "") + '</span></span>' +
+        '<span class="ao-go" aria-hidden="true">' + (same ? '✓' : '교체 →') + '</span>' +
+      '</button>';
+    }).join("") + '<p class="att-note">도착·출국·체크아웃 일정은 교체 목록에서 빼요.</p>';
+  }
+  document.getElementById("att-modal").classList.add("open");
+  const box = document.querySelector("#att-modal .modal-box"); if(box) box.scrollTop = 0;
+}
+function confirmAttSwap(stopIdx){
+  const t = getTrip(); const ctx = attCtx; if(!t || !ctx) return;
+  const item = attItemOf(ctx); if(!item) return;
+  const day = t.days[curDayIdx]; const old = (day && day.stops) ? day.stops[stopIdx] : null;
+  if(!old) return;
+  if(old.title === item.title){ closeAtt(); showToast("이미 이 자리에 '" + item.title + "'이(가) 있어요"); return; }
+  const ns = attractionStop(ctx.city, ctx.idx); if(!ns) return;
+  ns.id = old.id;
+  const anchor = dayStartMin(day);
+  day.stops[stopIdx] = ns;
+  recalcDayTimes(day, anchor, { from: stopIdx });
+  selectedStopId = ns.id;
+  closeAtt();
+  recNotice = (curDayIdx + 1) + "일차 " + (stopIdx + 1) + "번 '" + old.title + "'" + josaP(old.title, "을") + " '" + item.title + "'로 바꿨어요 · 시간·이동시간·약도·지도·길찾기를 다시 계산했어요.";
+  saveTrips();
+  renderPlan();
+  renderBudget();
+  showToast("🔄 " + (curDayIdx + 1) + "일차 " + (stopIdx + 1) + "번 · " + ns.time + " · '" + old.title + "' → '" + item.title + "' 교체 완료");
+  scrollStopIntoView(ns.id);
+}
+function closeAtt(ev){
+  if(ev && ev.target && ev.target.id !== "att-modal") return;
+  const m = document.getElementById("att-modal"); if(m) m.classList.remove("open");
+  attCtx = null;
+}
 function renderRecSection(){
   const t = getTrip();
   const chips = document.getElementById("rec-city-chips");
   const fbox = document.getElementById("rec-foods");
   const hbox = document.getElementById("rec-hotels");
+  const abox = document.getElementById("rec-attractions");
   const cnt = document.getElementById("rec-count");
   const notice = document.getElementById("rec-notice");
   if(!chips || !fbox || !hbox) return;
   if(notice) notice.textContent = recNotice || "";
-  if(!t){ chips.innerHTML = ""; fbox.innerHTML = ""; hbox.innerHTML = ""; if(cnt) cnt.textContent = ""; return; }
+  if(!t){ chips.innerHTML = ""; fbox.innerHTML = ""; hbox.innerHTML = ""; if(abox) abox.innerHTML = ""; if(cnt) cnt.textContent = ""; return; }
   const ds = destinationsOf(t);
   if(ds.length > 1){
     chips.innerHTML = ds.map(function(d){
@@ -4696,18 +4982,22 @@ function renderRecSection(){
   } else { chips.innerHTML = ""; chips.style.display = "none"; }
   const cd = recCityObj(t);
   const p = presetOfDest(cd);
-  const fh = document.getElementById("rec-food-h"), hh = document.getElementById("rec-hotel-h");
+  const fh = document.getElementById("rec-food-h"), hh = document.getElementById("rec-hotel-h"), ah = document.getElementById("rec-attr-h");
   if(!p){
     fbox.innerHTML = '<div class="muted">이 도시는 추천 식사·숙소 데이터가 없어요. 목록에 있는 도시를 대표 도시로 고르면 맞춤 추천을 볼 수 있어요.</div>';
     hbox.innerHTML = "";
+    if(abox) abox.innerHTML = '<div class="muted">이 도시는 추천 관광명소 데이터가 없어요. 목록에 있는 도시를 대표 도시로 고르면 맞춤 추천을 볼 수 있어요.</div>';
     if(cnt) cnt.textContent = "";
     if(fh) fh.textContent = "추천 식사";
     if(hh) hh.textContent = "추천 숙소";
+    if(ah) ah.textContent = "추천 관광명소";
     return;
   }
-  if(cnt) cnt.textContent = cd.name + " · 식사 " + p.foods.length + "곳 · 숙소 " + p.hotels.length + "곳";
+  const attrs = attractionList(p);
+  if(cnt) cnt.textContent = cd.name + " · 식사 " + p.foods.length + "곳 · 숙소 " + p.hotels.length + "곳 · 관광명소 " + attrs.length + "곳";
   if(fh) fh.textContent = "추천 식사 — " + cd.name;
   if(hh) hh.textContent = "추천 숙소 — " + cd.name;
+  if(ah) ah.textContent = "추천 관광명소 — " + cd.name;
   const dayStops = (t.days[curDayIdx] && t.days[curDayIdx].stops) || [];
   fbox.innerHTML = p.foods.map(function(f, i){
     const added = dayStops.some(function(s){ return s.title === ("식사 · " + f.name); });
@@ -4733,7 +5023,29 @@ function renderRecSection(){
         '<button class="btn-soft book" type="button" onclick="openBook(decodeURIComponent(\'' + encId(cd.name) + '\'),\'hotel\',' + i + ')">예약하기</button>' +
       '</div></div>';
   }).join("");
+  if(abox){
+    const cid = encId(cd.name);
+    abox.innerHTML = attrs.length ? attrs.map(function(a){
+      const it = a.item;
+      const inDays = attractionDaysOf(t, it);
+      const added = inDays.length > 0;
+      const dayLbl = added ? (inDays.map(function(d){ return (d + 1); }).join("·") + "일차") : "";
+      const costTxt = Number(it.cost) > 0 ? esc(fmt(Number(it.cost))) + "/인" : "무료";
+      return '<div class="rec-item att' + (added ? " added" : "") + '" data-att-idx="' + a.idx + '" data-att-title="' + esc(it.title) + '">' +
+        '<div class="rec-top"><span class="rec-name">' + esc(it.title) + '</span>' + recRatingBadgeHTML(cd.name, "pool", it) + (added ? '<span class="tag">일정에 있음 · ' + esc(dayLbl) + '</span>' : '') + '</div>' +
+        '<div class="rec-sub">' + esc(it.short || "") + '</div>' +
+        '<div class="rec-meta"><b>' + costTxt + '</b> · ' + esc(stripTheme(it.memo || "")) + '</div>' +
+        '<div class="rec-actions">' +
+          (added
+            ? '<button class="btn-soft add on" type="button" disabled aria-label="일정에 있음">✓ 추가됨</button>'
+            : '<button class="btn-soft add" type="button" onclick="openAttAdd(decodeURIComponent(\'' + cid + '\'),' + a.idx + ')">+ 일정에 추가</button>') +
+          '<button class="btn-soft swap" type="button" onclick="openAttSwap(decodeURIComponent(\'' + cid + '\'),' + a.idx + ')">일정 바꾸기</button>' +
+          '<button class="btn-soft detail" type="button" onclick="openAttractionDetail(decodeURIComponent(\'' + cid + '\'),' + a.idx + ')">상세</button>' +
+        '</div></div>';
+    }).join("") : '<div class="muted">이 도시는 추천 관광명소 데이터가 없어요.</div>';
+  }
 }
+
 function openBook(cityName, kind, idx){
   const d = makeDest(cityName);
   const p = presetOfDest(d);
