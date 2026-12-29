@@ -244,6 +244,20 @@ textarea{min-height:88px;resize:vertical}
   font-size:12.5px;color:var(--muted);line-height:1.6;word-break:keep-all
 }
 .flow-bar b{color:var(--ink)}
+/* v3.9.7: 하루 전체 경로 요약 + 구글 지도 다중 경유지 버튼 */
+.day-route-bar{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.day-route-bar[hidden]{display:none}
+.drb-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.drb-sum{font-size:13px;font-weight:600;color:var(--ink);line-height:1.5;word-break:keep-all}
+.drb-sum b{font-weight:800;color:var(--blue)}
+.drb-note{font-size:11.5px;color:var(--muted);font-weight:500;line-height:1.45;word-break:keep-all}
+.drb-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.drb-modes{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface-2)}
+.drb-mode{min-height:44px;padding:0 11px;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.drb-mode.active{background:var(--blue-soft);color:var(--blue);font-weight:800}
+.drb-go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:var(--blue);color:var(--on-blue);font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap;transition:transform .08s ease}
+.drb-go:active{transform:scale(.97)}
+.drb-go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .plan-tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .plan-tools:empty{display:none}
 .pt-chip{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:700;letter-spacing:-.01em;cursor:pointer}
@@ -960,6 +974,7 @@ table.pm-menu td:last-child{text-align:right;white-space:nowrap;font-weight:800;
     <div class="summary-grid" id="plan-summary"></div>
     <div class="subtabs" id="day-tabs"></div>
     <div class="flow-bar" id="flow-bar"></div>
+    <div class="day-route-bar" id="day-route-bar" hidden></div>
     <div class="plan-tools" id="plan-tools" role="toolbar" aria-label="일정 동선·시간 도구"></div>
     <div class="rebuild-banner" id="plan-rebuild" hidden></div>
     <div id="plan-list"></div>
@@ -2636,6 +2651,13 @@ function autoMealFlags(c){
   return { lunch: l, dinner: dn };
 }
 function autoSlotPenalty(c, slot){
+  if(slot === "breakfast"){
+    if(!c.isMeal) return 9999;
+    const bt = String(c.title || "") + " " + String(c.memo || "");
+    if(c.bucket === 4) return 9999;
+    if(!/(아침|조식|모닝)/.test(bt)) return 9999;   // 도시 풀에 아침 전문점이 있을 때만
+    return 0;
+  }
   if(slot === "lunch"){
     if(!c.isMeal) return 9999;
     if(c.bucket === 4) return 9999;     // 저녁·야간 전용 항목은 점심 슬롯 금지
@@ -2661,11 +2683,87 @@ function autoSameSpot(a, b){
   if(a.isMeal && b.isMeal && hasStopCoord(a) && hasStopCoord(b) && haversineKm(a, b) <= 0.03) return true;
   return false;
 }
+/* =====================================================================
+   4-d) v3.9.7 — "처음 추천 일정" v2: 삼시세끼(아침·점심·저녁) 기본 포함
+        + 도착·이동일 '숙소 짐 보관' 독립 일정(호텔 좌표 경로) + 도로 기준 동선
+   · 아침 08:00~ (숙소 조식·근처 카페 / 도착일은 공항 카페·간편식)
+   · 점심 11:30~ · 저녁 17:30~ (도시 추천 식사 우선, 없으면 근처 식당 자리 생성)
+   · 귀국일은 공항 식당 이른 저녁(17:00~17:50) 후 출국 → 종료 ≤ 19:30
+   · 도착일·도시 이동일: 숙소 짐 보관 · 체크인 전 ({호텔}) 을 호텔 좌표로 실제 일정에 삽입
+     (마지막 날 도시 이동은 묵지 않는 도시라 호텔 짐 보관을 넣지 않는다)
+   · 후보 선택·거리 비교에 도로 보정 거리(legRoadKm) 사용
+   ===================================================================== */
+const AUTO_BREAKFAST_START = 8 * 60;        // 아침 시작 08:00
+const AUTO_LUNCH_START = 11 * 60 + 30;      // 점심 최소 시작 11:30
+const AUTO_DINNER_START = 17 * 60 + 30;     // 저녁 최소 시작 17:30
+const AUTO_EARLY_DINNER_START = 17 * 60;    // 귀국일 이른 저녁 17:00
+const AUTO_SLOT_LABEL = { breakfast: "아침", lunch: "점심", dinner: "저녁" };
+
+function autoDropLug(txt){
+  return String(txt || "")
+    .replace(/\s*(?:(?:숙소|호텔)\s*)?짐\s*보관(?:\s*(?:및|후))?\s*/g, " ")
+    .replace(/\s*·\s*·\s*/g, " · ")
+    .replace(/\s{2,}/g, " ")
+    .replace(/^\s*·\s*|\s*·\s*$/g, "")
+    .trim();
+}
+function autoSlotBaseTitle(slot, c){
+  const label = AUTO_SLOT_LABEL[slot] || "";
+  let base = (c.kind === "food") ? String(c.foodName || c.title || "") : String(c.title || "");
+  if(label){
+    base = base.replace(new RegExp("(?:^|[\\s·])" + label + "(?=\\s*·|\\s*$)", "g"), " ");
+    base = base.replace(/\s{2,}/g, " ").replace(/\s*·\s*/g, " · ").replace(/^\s*·\s*|\s*·\s*$/g, "").trim();
+  }
+  return base || String(c.title || c.foodName || "");
+}
+function autoMealTitle(slot, c){
+  const label = AUTO_SLOT_LABEL[slot] || "";
+  return label ? (label + " · " + autoSlotBaseTitle(slot, c)) : String(c.title || c.foodName || "");
+}
+function autoMealFromCand(slot, c){
+  const label = AUTO_SLOT_LABEL[slot] || "";
+  const base = autoSlotBaseTitle(slot, c);
+  const title = label ? (label + " · " + base) : String(c.title || c.foodName || "");
+  const st = { title: title, short: shortFromTitle(base) || shortFromTitle(title), memo: c.memo || "", cost: Number(c.cost) || 0, lat: c.lat, lng: c.lng, city: c.city, _cand: c, _meal: slot };
+  if(slot === "lunch"){ st.minStart = AUTO_LUNCH_START; st.dwell = 60; }
+  else if(slot === "dinner"){ st.minStart = AUTO_DINNER_START; st.dwell = 60; }
+  else { st.minStart = 0; st.dwell = 45; }
+  return st;
+}
+function autoMealSynth(slot, city, lat, lng, kind, hotelName){
+  let title, memo, dwell = 45, minStart = 0;
+  if(kind === "airport_breakfast"){
+    title = "아침 · 공항 카페·간편식";
+    memo = "공항 카페·편의점에서 가볍게 첫 끼 · 도착 직후 40분 (참고 시세 · 현장 확인)";
+    dwell = 40;
+  } else if(kind === "hotel_breakfast"){
+    title = "아침 · 숙소 조식·근처 카페";
+    memo = (hotelName ? hotelName + " 조식" : "숙소 조식") + " 또는 근처 카페에서 간단히 · 출발 전 든든하게 (숙소 조식 포함 여부 확인)";
+    dwell = 45;
+  } else if(kind === "lunch"){
+    title = "점심 · 현지 식당·카페";
+    memo = city + " 현지 식당·카페에서 점심 — 앞 일정 근처에서 고르기 (참고 시세 · 현장 확인)";
+    dwell = 60; minStart = AUTO_LUNCH_START;
+  } else if(kind === "dinner"){
+    title = "저녁 · 숙소 근처 식당";
+    memo = "숙소 근처 식당·포차에서 저녁 (현장에서 고르기 · 참고 시세 확인)";
+    dwell = 60; minStart = AUTO_DINNER_START;
+  } else if(kind === "airport_dinner"){
+    title = "저녁 · 공항 식당·간편식";
+    memo = "공항 식당·편의점에서 이른 저녁 — 출국 전 여유 있게 (참고 시세 · 현장 확인)";
+    dwell = 50; minStart = AUTO_EARLY_DINNER_START;
+  } else {
+    title = "저녁 · 출발지 근처 식당·간편식";
+    memo = "출발지 근처 식당·편의점에서 이른 저녁 — 이동 전 여유 있게 (참고 시세 · 현장 확인)";
+    dwell = 50; minStart = AUTO_EARLY_DINNER_START;
+  }
+  return { title: title, short: shortFromTitle(title.replace(/^(?:아침|점심|저녁)\s*·\s*/, "")) || shortFromTitle(title), memo: memo, cost: 0, lat: lat, lng: lng, city: city, dwell: dwell, minStart: minStart, _meal: slot, _fixed: true };
+}
 function autoBuildPlan(dests, numDays, tier, theme, start){
   const N = Math.max(1, Math.min(7, numDays | 0));
   const nC = dests.length;
   const themed = !!THEME_RULES[theme];
-  // 1) 도시별 날 배분 (도시 수 ≤ 일수: 앞 도시부터 하루씩 더)
+  // 1) 도시별 날 배분 (도시 수 ≤ 일수: 앞 도시부터 하루씩 더) — v3.9.6과 동일
   const dayCities = [];
   for(let d = 0; d < N; d++) dayCities.push([]);
   if(nC <= N){
@@ -2703,7 +2801,7 @@ function autoBuildPlan(dests, numDays, tier, theme, start){
       let cLat = 0, cLng = 0, cnt = 0;
       (p.pool || []).forEach(function(it){ if(typeof it.lat === "number" && typeof it.lng === "number"){ cLat += it.lat; cLng += it.lng; cnt++; } });
       const center = cnt ? { lat: cLat / cnt, lng: cLng / cnt } : { lat: list[0].lat, lng: list[0].lng };
-      const dists = list.map(function(c){ return haversineKm(center, c); }).sort(function(a, b){ return a - b; });
+      const dists = list.map(function(c){ return legRoadKm(haversineKm(center, c)); }).sort(function(a, b){ return a - b; });
       const med = dists.length ? dists[Math.floor(dists.length / 2)] : 0;
       const farTh = Math.max(2, med * 1.6);
       list.forEach(function(c){ c.themeScore = themeScoreOf(c, theme, center, farTh); });
@@ -2724,7 +2822,7 @@ function autoBuildPlan(dests, numDays, tier, theme, start){
       const pen = autoSlotPenalty(c, slot);
       if(pen >= 9000) continue;
       if(conflictsUsed(c)) continue;
-      let s = (prevPt && hasStopCoord(prevPt) && hasStopCoord(c)) ? haversineKm(prevPt, c) : 0;
+      let s = (prevPt && hasStopCoord(prevPt) && hasStopCoord(c)) ? legRoadKm(haversineKm(prevPt, c)) : 0;   // v3.9.7: 도로 보정 거리로 가까운 후보 선택
       s += pen;
       if(themed && typeof c.themeScore === "number") s -= Math.max(-6, Math.min(9, c.themeScore)) * 0.6;
       s += (c.ord || 0) * 1e-4;
@@ -2738,6 +2836,20 @@ function autoBuildPlan(dests, numDays, tier, theme, start){
     const k = used.indexOf(c);
     if(k >= 0) used.splice(k, 1);
   }
+  function stopFromCand(slot, c, city, lugDay){
+    if(slot === "lunch" || slot === "dinner" || slot === "breakfast"){
+      const so = autoMealFromCand(slot, c);
+      so._fixed = true;   // 식사 자리는 종료 상한 정리에서 빠지지 않는다
+      so.title = autoDropLug(so.title); so.memo = autoDropLug(so.memo);
+      so.short = shortFromTitle(so.title.replace(/^(?:아침|점심|저녁)\s*·\s*/, "")) || shortFromTitle(so.title);
+      return so;
+    }
+    const ttl = autoDropLug(c.title), mm = autoDropLug(c.memo || "");
+    const so = { title: ttl, short: (ttl === c.title && c.short) ? c.short : shortFromTitle(ttl), memo: mm, cost: Number(c.cost) || 0, lat: c.lat, lng: c.lng, city: city, _cand: c };
+    if(slot === "evening") so.minStart = AUTO_DINNER_START;
+    else so.minStart = 0;
+    return so;
+  }
 
   const days = [];
   const nightHotels = [];
@@ -2749,18 +2861,44 @@ function autoBuildPlan(dests, numDays, tier, theme, start){
     const isFirst = (d === 0), isLast = (d === N - 1);
     const prevCi = d > 0 ? cityOfDay[d - 1] : -1;
     const changed = d > 0 && ci !== prevCi;
-    const anchor = isFirst ? AUTO_ARRIVE_START : AUTO_DAY_START;
+    const anchor = isFirst ? AUTO_ARRIVE_START : AUTO_BREAKFAST_START;   // v3.9.7: 아침 08:00 시작
+    const lugDay = isFirst || changed;   // 짐 보관 독립 일정이 들어가는 날 — 다음 일정 제목·메모의 '짐 보관' 문구는 정리
     const stops = [];
     function pushFixed(o){ o._fixed = true; stops.push(o); return o; }
-    // 3) 앞머리: 도착 / 체크아웃 / 도시 간 이동 + 도착
+
+    // 3) 앞머리: 도착 + 아침 / (전날 숙소) 아침 + 체크아웃 / 도시 간 이동 + 도착
     if(isFirst){
       const a0 = pool[0];
-      if(a0) pushFixed({ title: a0.title, short: a0.short || shortFromTitle(a0.title), memo: a0.memo || "", cost: Number(a0.cost) || 0, lat: a0.lat, lng: a0.lng, city: city, dwell: 30 });
+      if(a0){
+        const t0 = autoDropLug(a0.title) || a0.title, m0 = autoDropLug(a0.memo || "");
+        pushFixed({ title: t0, short: a0.short || shortFromTitle(t0), memo: m0, cost: Number(a0.cost) || 0, lat: a0.lat, lng: a0.lng, city: city, dwell: 30 });
+        pushFixed(autoMealSynth("breakfast", city, a0.lat, a0.lng, "airport_breakfast"));   // 도착일 아침 — 공항 카페·간편식
+      } else {
+        const cc0 = cityCenter(city);
+        pushFixed(autoMealSynth("breakfast", city, cc0.lat, cc0.lng, "airport_breakfast"));
+      }
     } else {
       const pn = nightHotels[d - 1];
-      if(pn && (changed || isLast)){    // 같은 숙소에 연박하는 중간일은 체크아웃하지 않는다
+      if(pn){
+        // 같은 도시 연박이면 도시 풀의 아침 전문점(아침·조식·모닝 언급) 먼저, 없으면 숙소 조식·근처 카페
+        const bc = (!changed) ? pickCand(ci, "breakfast", pn) : null;
+        if(bc){
+          bc.used = true; used.push(bc);
+          pushFixed(stopFromCand("breakfast", bc, city, false));
+        } else {
+          pushFixed(autoMealSynth("breakfast", pn.city, pn.lat, pn.lng, "hotel_breakfast", pn.hotelName));
+        }
+      } else {
+        const fb = pool[0] || cityCenter(city);
+        pushFixed(autoMealSynth("breakfast", city, fb.lat, fb.lng, "hotel_breakfast"));
+      }
+      if(pn && (changed || isLast)){
         hasCheckout = true;
-        pushFixed({ title: "숙소 체크아웃 · 짐 보관", short: "체크아웃", memo: pn.hotelName + " 체크아웃 후 짐 보관" + (changed ? " · " + city + " 이동 전 가볍게" : " · 오늘 일정 가볍게"), cost: 0, lat: pn.lat, lng: pn.lng, city: pn.city, dwell: 30 });
+        if(changed){
+          pushFixed({ title: "숙소 체크아웃 · 짐 챙겨 이동", short: "체크아웃", memo: pn.hotelName + " 체크아웃 후 " + city + "로 이동 — 짐 챙겨 출발" + (isLast ? " · 출국 전 짐 정리" : ""), cost: 0, lat: pn.lat, lng: pn.lng, city: pn.city, dwell: 30 });
+        } else {
+          pushFixed({ title: "숙소 체크아웃 · 짐 보관", short: "체크아웃", memo: pn.hotelName + " 체크아웃 후 짐 보관 · 오늘 일정 가볍게", cost: 0, lat: pn.lat, lng: pn.lng, city: pn.city, dwell: 30 });
+        }
       }
       if(changed){
         const pp = pools[prevCi] || [];
@@ -2771,51 +2909,83 @@ function autoBuildPlan(dests, numDays, tier, theme, start){
         const basePt = stops.length ? stops[stops.length - 1] : (aPrev || aCur || {});
         pushFixed({ title: prevName + " → " + city + " 이동 (공항·역)", short: "도시 이동", memo: prevName + "에서 " + city + " 이동 — 공항·역 이동·탑승 수속 포함 여유 있게 (약 " + autoFmtDur(tMin) + ")", cost: 0, lat: aPrev ? aPrev.lat : basePt.lat, lng: aPrev ? aPrev.lng : basePt.lng, city: prevName, dwell: tMin });
         if(aCur){
-          pushFixed({ title: aCur.title, short: aCur.short || shortFromTitle(aCur.title), memo: aCur.memo || "", cost: Number(aCur.cost) || 0, lat: aCur.lat, lng: aCur.lng, city: city, dwell: 30, legMin: 0, legNote: "도시 간 이동 포함 · 약 " + autoFmtDur(tMin) });
+          const tA = autoDropLug(aCur.title) || aCur.title, mA = autoDropLug(aCur.memo || "");
+          pushFixed({ title: tA, short: aCur.short || shortFromTitle(tA), memo: mA, cost: Number(aCur.cost) || 0, lat: aCur.lat, lng: aCur.lng, city: city, dwell: 30, legMin: 0, legNote: "도시 간 이동 포함 · 약 " + autoFmtDur(tMin) });
         }
       }
     }
-    // 4) 하루 역할별 시간대 슬롯
+
+    // 3-b) v3.9.7: 숙소 짐 보관 독립 일정 — 호텔 실제 좌표로 앞뒤 구간 길찾기까지 연결
+    if(isFirst && !isLast){
+      const h0 = p ? pickHotelForTier(p, tier) : null;
+      if(h0){
+        pushFixed({ title: "숙소 짐 보관 · 체크인 전 (" + h0.name + ")", short: "숙소 짐 보관", memo: h0.name + " 프런트에 짐 보관 후 가볍게 일정 시작" + (h0.tip ? " · " + h0.tip : ""), cost: 0, lat: h0.lat, lng: h0.lng, city: city, dwell: 20 });
+      } else {
+        const a0b = pool[0] || cityCenter(city);
+        pushFixed({ title: "짐 보관 · " + autoGatewayOf(pool, city, overseasArr[ci]) + " 코인라커", short: "짐 보관", memo: "공항 코인라커에 짐 보관 · 가볍게 일정 후 출국 전 찾기", cost: 0, lat: a0b.lat, lng: a0b.lng, city: city, dwell: 10 });
+      }
+    } else if(isFirst && isLast){
+      const a0b = pool[0] || cityCenter(city);
+      pushFixed({ title: "짐 보관 · " + autoGatewayOf(pool, city, overseasArr[ci]) + " 코인라커", short: "짐 보관", memo: "당일 일정이라 숙소 없이 공항 코인라커에 짐 보관 · 출국 전 찾기", cost: 0, lat: a0b.lat, lng: a0b.lng, city: city, dwell: 10 });
+    } else if(changed && !isLast){
+      const hB = p ? pickHotelForTier(p, tier) : null;
+      if(hB){
+        pushFixed({ title: "숙소 짐 보관 · 체크인 전 (" + hB.name + ")", short: "숙소 짐 보관", memo: hB.name + " 프런트에 짐 보관 후 " + city + " 일정 시작 · 저녁에 체크인" + (hB.tip ? " · " + hB.tip : ""), cost: 0, lat: hB.lat, lng: hB.lng, city: city, dwell: 20 });
+      }
+    } else if(changed && isLast){
+      // 마지막 날 도시 이동 — 도시 B에 묵지 않으므로 호텔 짐 보관 일정은 넣지 않는다(예약하지 않은 호텔으로 보내지 않게)
+    }
+
+    // 4) 하루 역할별 시간대 슬롯 — v3.9.7: 아침·점심·저녁 기본 포함
     const cityContinues = (d + 1 < N) && (cityOfDay[d + 1] === ci);   // 내일도 같은 도시에 머무는가
     let pattern;
-    if(isFirst && isLast) pattern = ["lunch", "sight", "sight", "shop"];
-    else if(isFirst) pattern = ["lunch", "sight", "sight", "dinner", "evening"];
+    if(isFirst && isLast) pattern = ["sight", "lunch", "sight", "shop"];
+    else if(isFirst) pattern = ["sight", "lunch", "sight", "sight", "dinner", "evening"];
     else if(isLast && changed) pattern = ["lunch", "sight", "shop", "sight"];
-    else if(isLast) pattern = ["sight", "lunch", "shop", "sight", "evening"];
+    else if(isLast) pattern = ["sight", "lunch", "sight", "shop", "sight"];
     else if(changed) pattern = ["lunch", "sight", "dinner"];
-    else if(cityContinues) pattern = ["sight", "lunch", "sight", "dinner", "evening"];              // 다음 날도 같은 도시 → 오후 명소 1곳은 내일을 위해 남긴다
-    else pattern = ["sight", "lunch", "sight", "sight", "dinner", "evening"];                         // 이 도시 마지막 날 → 오후 명소 2곳
-    // 남은 후보를 남은 날수에 맞게 나눠 쓴다 (직접 입력 도시처럼 후보가 적을 때 첫날 몰아쓰기 방지)
-    const remainCands = (candsByCity[city] || []).filter(function(x){ return !x.used; }).length;
+    else if(cityContinues) pattern = ["sight", "lunch", "sight", "dinner", "evening"];
+    else pattern = ["sight", "lunch", "sight", "sight", "dinner", "evening"];
+
+    // 남은 비식사 후보(명소·쇼핑)를 남은 날수에 맞게 나눠 쓴다 → 어느 날도 비지 않게
+    const remainNonMeal = (candsByCity[city] || []).filter(function(x){ return !x.used && !x.isMeal; }).length;
     let remainCityDays = 0;
     for(let k = d; k < N; k++){ if(cityOfDay[k] === ci) remainCityDays++; }
-    const slotBudget = Math.max(1, Math.ceil(remainCands / Math.max(1, remainCityDays)));
+    const slotBudget = Math.max(1, Math.ceil(remainNonMeal / Math.max(1, remainCityDays)));
     let pickedSlots = 0;
     let prevPt = stops.length ? stops[stops.length - 1] : null;
     pattern.forEach(function(slot){
+      if(slot === "lunch" || slot === "dinner"){
+        // 도시 추천 식사(미사용) 우선 → 없으면 앞 일정/숙소 근처에 식사 자리를 자동 생성
+        const c = pickCand(ci, slot, prevPt);
+        if(c){
+          c.used = true; used.push(c);
+          const so = stopFromCand(slot, c, city, lugDay);
+          stops.push(so); prevPt = so;
+        } else {
+          let basePt = prevPt;
+          if(slot === "dinner"){
+            const h = p ? pickHotelForTier(p, tier) : null;
+            if(h && hasStopCoord(h)) basePt = h;
+          }
+          if(basePt && hasStopCoord(basePt)){
+            const so = autoMealSynth(slot, city, basePt.lat, basePt.lng, slot === "lunch" ? "lunch" : "dinner", "");
+            stops.push(so); prevPt = so;
+          }
+        }
+        return;
+      }
       if(pickedSlots >= slotBudget) return;
       const c = pickCand(ci, slot, prevPt);
       if(!c) return;
       pickedSlots++;
       c.used = true; used.push(c);
-      const so = { title: c.title, short: c.short || shortFromTitle(c.title), memo: c.memo || "", cost: Number(c.cost) || 0, lat: c.lat, lng: c.lng, city: city, _cand: c };
-      if(slot === "lunch") so.minStart = 11 * 60 + 30;
-      else if(slot === "dinner") so.minStart = 17 * 60 + 30;
-      else if(slot === "evening") so.minStart = 17 * 60 + 30;
-      else so.minStart = 0;
+      const so = stopFromCand(slot, c, city, lugDay);
+      if(isFirst && pickedSlots === 1 && slot === "sight") so.dwell = 60;   // 도착일 첫 명소는 60분(짐 보관·아침 뒤 점심 시간을 지키기)
       stops.push(so); prevPt = so;
     });
-    // 5) 도착일: 짐 보관 언급이 없으면 '숙소 짐 보관 · 체크인 전' 추가
-    if(isFirst){
-      const hasLug = stops.some(function(s){ return /(짐 보관|짐보관|체크인)/.test(String(s.title || "") + " " + String(s.memo || "")); });
-      const h0 = p ? pickHotelForTier(p, tier) : null;
-      if(!hasLug && h0){
-        const at = stops.findIndex(function(s){ return s._fixed; });
-        const bag = { title: "숙소 짐 보관 · 체크인 전", short: "짐 보관", memo: h0.name + " 프런트에 짐 보관 후 가볍게 일정 시작" + (h0.tip ? " · " + h0.tip : ""), cost: 0, lat: h0.lat, lng: h0.lng, city: city, dwell: 20, _fixed: true };
-        stops.splice(at + 1, 0, bag);
-      }
-    }
-    // 6) 마무리: 숙소(중간일) 또는 공항 출국·귀국(마지막 날)
+
+    // 6) 마무리: 숙소(중간일) 또는 공항 이른 저녁 + 공항 출국·귀국(마지막 날)
     if(!isLast){
       const h = p ? pickHotelForTier(p, tier) : null;
       if(h){
@@ -2825,9 +2995,25 @@ function autoBuildPlan(dests, numDays, tier, theme, start){
       }
     } else {
       const dep = autoDepartureStop(pool, city, overseasArr[ci]);
-      if(dep) pushFixed({ title: dep.title, short: dep.short || shortFromTitle(dep.title), memo: dep.memo || "", cost: Number(dep.cost) || 0, lat: dep.lat, lng: dep.lng, city: city, dwell: 90 });
+      if(dep){
+        // v3.9.7: 출국 전 이른 저녁(17:00~) — 출국 지점이 공항이면 공항 식당, 시내(역)면 도시 추천 저녁 우선
+        const dPt = pool[0] || dep;
+        const atAirport = hasStopCoord(dep) && hasStopCoord(dPt) && haversineKm(dep, dPt) <= 1.5;
+        let dStop = null;
+        if(!atAirport){
+          const dc = pickCand(ci, "dinner", dep);
+          if(dc){
+            dc.used = true; used.push(dc);
+            dStop = stopFromCand("dinner", dc, city, false);
+            dStop.minStart = AUTO_EARLY_DINNER_START; dStop.dwell = 50; dStop._fixed = true;
+          }
+        }
+        if(!dStop) dStop = autoMealSynth("dinner", city, dep.lat, dep.lng, atAirport ? "airport_dinner" : "departure_dinner");
+        pushFixed(dStop);
+        pushFixed({ title: dep.title, short: dep.short || shortFromTitle(dep.title), memo: dep.memo || "", cost: Number(dep.cost) || 0, lat: dep.lat, lng: dep.lng, city: city, dwell: 90 });
+      }
     }
-    // 7) 종료 상한: 중간일 21:00 · 귀국일 19:30 — 넘으면 뒤쪽 비고정 항목부터 덜어낸다
+    // 7) 종료 상한: 중간일 21:00 · 귀국일 19:30 — 뒤쪽 비고정·비식사 항목부터 덜어낸다
     const capMin = isLast ? AUTO_LAST_CAP : AUTO_DAY_CAP;
     const simEnd = function(){
       const ts = computeDayTimes(stops, anchor, 0, true);
@@ -2836,10 +3022,21 @@ function autoBuildPlan(dests, numDays, tier, theme, start){
     let guard = 0;
     while(guard++ < 20 && stops.length > 1 && simEnd() > capMin){
       let k = -1;
-      for(let i = stops.length - 2; i >= 0; i--){ if(!stops[i]._fixed){ k = i; break; } }
+      for(let i = stops.length - 2; i >= 0; i--){ if(!stops[i]._fixed && !stops[i]._meal){ k = i; break; } }
       if(k < 0) break;
       const rem = stops.splice(k, 1)[0];
       if(rem && rem._cand) freeCand(rem._cand);
+    }
+    // 비식사 항목을 다 덜어도 넘으면 출국 대기 여유·이른 저녁 시작을 조금 당겨 상한을 지킨다
+    let guard2 = 0;
+    while(guard2++ < 8 && stops.length > 1 && simEnd() > capMin){
+      const over = simEnd() - capMin;
+      const lastS = stops[stops.length - 1];
+      if(isLast && lastS && lastS.dwell > 60){ lastS.dwell = Math.max(60, lastS.dwell - over); continue; }
+      let din = null;
+      for(let i = 0; i < stops.length; i++){ if(stops[i]._meal === "dinner"){ din = stops[i]; break; } }
+      if(din && (din.minStart || 0) > 15 * 60){ din.minStart = Math.max(15 * 60, (din.minStart || 0) - over); continue; }
+      break;
     }
     // 8) id·시간 계산 + 내부 필드 정리
     const dt = new Date(start + "T00:00:00");
@@ -2849,7 +3046,7 @@ function autoBuildPlan(dests, numDays, tier, theme, start){
       s.id = "s_" + Date.now() + "_" + d + "_" + si + "_" + Math.floor(Math.random() * 1e4);
       s.time = "";
       s.done = false;
-      delete s._cand; delete s._fixed;
+      delete s._cand; delete s._fixed; delete s._meal;
     });
     const day = { label: label, stops: stops };
     if(stops.length) recalcDayTimes(day, anchor);
@@ -4030,6 +4227,8 @@ function renderPlan(){
     flow.innerHTML = "";
     if(tools) tools.innerHTML = "";
     list.innerHTML = '<div class="card empty">먼저 <b>새 여행</b> 탭에서 여행지를 넣고 코스를 만들어 주세요!</div>';
+    const drb0 = document.getElementById("day-route-bar");
+    if(drb0){ drb0.hidden = true; drb0.innerHTML = ""; }
     renderMap();
     return;
   }
@@ -4104,6 +4303,7 @@ function renderPlan(){
   syncRecCityToDay(t, day);
   renderRecSection();
   renderMap();
+  renderDayRouteBar();   // v3.9.7: 하루 전체 경로(구글 지도 다중 경유지) + 도로 기준 예상 거리·시간
 }
 function setDay(i){ curDayIdx = i; selectedStopId = null; renderPlan(); }
 /* v3.9.5: 공항 도착·체크아웃은 맨 앞, 공항 출국은 맨 끝에 고정 — 이동 가능한 항목끼리만 순서를 바꾼다 */
@@ -5088,13 +5288,29 @@ function attractionEntry(cityName, idx){
   const fk = fukuokaKeyForItem("pool", item, cityName);
   return { rid: fk ? "fk:" + fk : "c:" + cityName + ":pool:" + idx, kind: "pool", idx: idx, city: cityName, fkey: fk, lat: item.lat, lng: item.lng };
 }
+function stopBaseTitle(s){
+  return String((s && s.title) || "").replace(/^(?:아침|점심|저녁|식사)\s*·\s*/, "").trim();
+}
 function attractionDaysOf(t, item){
   const out = [];
   if(!t || !item) return out;
   t.days.forEach(function(d, di){
-    if((d.stops || []).some(function(s){ return s.title === item.title; })) out.push(di);
+    if((d.stops || []).some(function(s){ return s.title === item.title || stopBaseTitle(s) === item.title; })) out.push(di);   // v3.9.7: '점심 · 명소' 제목도 같은 장소로 인식
   });
   return out;
+}
+/* v3.9.7: 일정에 담긴 도시 추천 식사 = '식사 · 이름' 또는 '아침/점심/저녁 · 이름' → 추천 식사에서 숨김(합성 식사 자리는 무관한 식당을 숨기지 않는다) */
+function recFoodPlaced(t, name){
+  const nm = String(name || "").trim();
+  if(!t || !nm) return false;
+  return t.days.some(function(d){
+    return (d.stops || []).some(function(s){
+      const tt = String((s && s.title) || "").trim();
+      if(tt === "식사 · " + nm) return true;
+      const m = tt.match(/^(?:아침|점심|저녁|식사)\s*·\s*(.+)$/);
+      return !!(m && m[1].trim() === nm);
+    });
+  });
 }
 function attractionStop(cityName, idx){
   const p = findPreset(cityName);
@@ -5272,8 +5488,7 @@ function renderRecSection(){
   /* v3.9.5: 위 일정(모든 일차)에 이미 들어간 명소·식사는 추천 목록에서 숨긴다 — 빼거나 교체하면 다시 나타남 */
   const availAttrs = attrRows.filter(function(r){ return r.inDays.length === 0; });
   const availFoods = p.foods.map(function(f, i){ return { f: f, i: i }; }).filter(function(x){
-    const ft = "식사 · " + x.f.name;
-    return !t.days.some(function(d){ return (d.stops || []).some(function(s){ return s.title === ft; }); });
+    return !recFoodPlaced(t, x.f.name);   // v3.9.7: 아침·점심·저녁으로 담긴 추천 식사도 숨김
   });
   if(cnt) cnt.textContent = cd.name + " · " + (availAttrs.length ? "추가 가능 명소 " + availAttrs.length + "곳" : "명소 모두 포함") + " · " + (availFoods.length ? "식사 " + availFoods.length + "곳" : "식사 모두 포함") + " · 숙소 " + p.hotels.length + "곳";
   if(fh) fh.textContent = "추천 식사 — " + cd.name;
@@ -5522,8 +5737,18 @@ function detailForStop(stop, t){
       const fk = fukuokaKeyForItem("pool", p.pool[idx], cityName);
       return detailFromEntry({ rid: fk ? "fk:" + fk : "c:" + cityName + ":pool:" + idx, kind: "pool", idx: idx, city: cityName, fkey: fk, lat: stop.lat, lng: stop.lng });
     }
-    if(String(stop.title || "").indexOf("식사 · ") === 0){
-      const nm = stop.title.slice(5);
+    const mBag = String(stop.title || "").match(/^숙소 짐 보관\s*·\s*체크인 전\s*\((.+)\)\s*$/);
+    if(mBag){
+      const nm = mBag[1].trim();
+      idx = p.hotels.findIndex(function(x){ return x.name === nm; });
+      if(idx >= 0){
+        const fk = fukuokaKeyForItem("hotel", p.hotels[idx], cityName);
+        return detailFromEntry({ rid: fk ? "fk:" + fk : "c:" + cityName + ":hotel:" + idx, kind: "hotel", idx: idx, city: cityName, fkey: fk, lat: stop.lat, lng: stop.lng });
+      }
+    }
+    const mMealTitle = String(stop.title || "").match(/^(?:식사|아침|점심|저녁)\s*·\s*(.+)$/);
+    if(mMealTitle){
+      const nm = mMealTitle[1].trim();
       idx = p.foods.findIndex(function(x){ return x.name === nm; });
       if(idx >= 0){
         const fk = fukuokaKeyForItem("food", p.foods[idx], cityName);
@@ -5567,20 +5792,44 @@ function nearbyFor(detail){
     .sort(function(a, b){ return a.km - b.km; })
     .slice(0, 3);
 }
-/* v3.7: 구간 이동수단·소요시간 통일 — ≤1.5km 도보 / 1.5~4km 대중교통 / >4km 대중교통+택시 */
+/* v3.9.7: 도로·대중교통 기준에 가까운 이동시간 추정 — 직선거리에 우회 계수·대기·환승 여유를 반영
+   · 도보(≤1.2km): 우회 1.25 · 4.5km/h + 신호 대기 2분
+   · 도심 대중교통(1.2~15km): 우회 1.35 · 대기/환승 +8분(5km 초과는 +12분)
+   · 광역·교외(>15km): 우회 1.28 · 철도·간선 속도 + 정거장 여유 +12분 */
+function legDetourFactor(km){
+  if(!(km > 0)) return 1;
+  if(km <= 1.2) return 1.25;
+  if(km <= 15) return 1.35;
+  return 1.28;
+}
+function legRoadKm(km){
+  km = Math.max(0, Number(km) || 0);
+  return km > 0 ? km * legDetourFactor(km) : 0;
+}
+function fmtRoadKm(km){
+  km = Math.max(0, Number(km) || 0);
+  if(km < 0.03) return "0m";
+  if(km < 1) return Math.round(km * 1000) + "m";
+  return km.toFixed(1) + "km";
+}
 function legTravelInfo(km){
   km = Math.max(0, Number(km) || 0);
-  const taxi = Math.min(90, Math.round(km * 1.8 + 8));
-  if(km <= 1.5){
-    const min = Math.max(3, Math.round(km * 13));
-    return { mode: "walk", min: min, taxiMin: taxi, label: "도보 약 " + min + "분" };
+  const roadKm = legRoadKm(km);
+  const taxiMin = Math.max(3, Math.min(180, Math.round(roadKm * 1.9 + 4)));
+  if(km <= 1.2){
+    const min = Math.max(3, Math.round(roadKm / 4.5 * 60 + 2));
+    return { mode: "walk", modeLabel: "도보", km: km, roadKm: roadKm, min: min, taxiMin: taxiMin,
+      label: "도보 " + fmtRoadKm(roadKm) + " · 약 " + min + "분" };
   }
-  if(km <= 4.0){
-    const min = Math.max(12, Math.round(km * 4 + 10));
-    return { mode: "transit", min: min, taxiMin: taxi, label: "대중교통 약 " + min + "분" };
-  }
-  const tm = Math.min(120, Math.round(km * 2.5 + 15));
-  return { mode: "transit", min: tm, taxiMin: taxi, label: "대중교통 약 " + tm + "분 · 택시 약 " + taxi + "분" };
+  let speed, buffer;
+  if(km <= 5){ speed = 18; buffer = 8; }
+  else if(km <= 15){ speed = 28; buffer = 12; }
+  else if(km <= 40){ speed = 38; buffer = 12; }
+  else if(km <= 120){ speed = 60; buffer = 12; }
+  else { speed = 80; buffer = 12; }
+  const min = Math.max(8, Math.round(roadKm / speed * 60 + buffer));
+  return { mode: "transit", modeLabel: "대중교통", km: km, roadKm: roadKm, min: min, taxiMin: taxiMin,
+    label: "대중교통 " + fmtRoadKm(roadKm) + " · 약 " + min + "분 · 택시 약 " + taxiMin + "분" };
 }
 function distWalkLabel(km){
   km = Math.max(0, Number(km) || 0);
@@ -5591,7 +5840,88 @@ function distWalkLabel(km){
 }
 function distPhrase(km){
   km = Math.max(0, Number(km) || 0);
-  return (km < 0.03) ? "바로 옆(" + legTravelInfo(km).label + ")" : "직선 " + distWalkLabel(km);
+  const li = legTravelInfo(km);
+  return (km < 0.03) ? "바로 옆(" + li.label + ")" : li.label;
+}
+
+/* v3.9.7: 하루 전체 경로 — 구글 지도 다중 경유지 링크 + 도로 기준 예상 거리·시간 요약 */
+let dayDirMode = "transit";   // transit | walking | driving — 사용자가 고른 이동 수단
+const GMAP_MAX_WAYPOINTS = 9;   // 구글 지도 directions 경유지 상한(출발 1 + 경유 9 + 도착 1 = 최대 11곳)
+function dayGmapPoints(day){
+  const out = [];
+  if(!day || !Array.isArray(day.stops)) return out;
+  day.stops.forEach(function(s){
+    if(!hasStopCoord(s)) return;
+    const lat = Number(s.lat), lng = Number(s.lng);
+    if(!isFinite(lat) || !isFinite(lng)) return;
+    out.push({ lat: lat, lng: lng, title: String(s.title || "") });
+  });
+  return out;
+}
+function dayGmapSample(pts){
+  if(pts.length <= GMAP_MAX_WAYPOINTS + 2) return pts;
+  const first = pts[0], last = pts[pts.length - 1];
+  const inner = pts.slice(1, -1);
+  const idxs = [];
+  for(let i = 0; i < GMAP_MAX_WAYPOINTS; i++) idxs.push(Math.round(i * (inner.length - 1) / (GMAP_MAX_WAYPOINTS - 1)));
+  const uniq = idxs.filter(function(v, i){ return idxs.indexOf(v) === i; });
+  const picked = uniq.map(function(i){ return inner[i]; });
+  return [first].concat(picked).concat([last]);
+}
+function dayGmapUrl(day, mode){
+  const all = dayGmapPoints(day);
+  if(all.length < 2) return "";
+  const pts = dayGmapSample(all);
+  const fmt = function(p){ return Number(p.lat).toFixed(6) + "," + Number(p.lng).toFixed(6); };
+  const tm = (mode === "walking" || mode === "driving") ? mode : "transit";
+  let url = "https://www.google.com/maps/dir/?api=1&origin=" + fmt(pts[0]) + "&destination=" + fmt(pts[pts.length - 1]);
+  const mids = pts.slice(1, -1);
+  if(mids.length) url += "&waypoints=" + mids.map(fmt).join("|");
+  url += "&travelmode=" + tm;
+  return url;
+}
+function dayRouteSummary(day){
+  let roadKm = 0, min = 0, legs = 0, inter = 0;
+  const stops = (day && day.stops) || [];
+  for(let i = 1; i < stops.length; i++){
+    const a = stops[i - 1], b = stops[i];
+    if(b && typeof b.legMin === "number"){ inter++; continue; }   // 도시 간 이동(항공·철도)은 별도
+    if(!hasStopCoord(a) || !hasStopCoord(b)) continue;
+    const li = legTravelInfo(haversineKm(a, b));
+    roadKm += li.roadKm; min += li.min; legs++;
+  }
+  return { roadKm: roadKm, min: min, legs: legs, inter: inter };
+}
+function setDayDirMode(m){
+  dayDirMode = (m === "walking" || m === "driving") ? m : "transit";
+  renderDayRouteBar();
+}
+function renderDayRouteBar(){
+  const box = document.getElementById("day-route-bar");
+  if(!box) return;
+  const t = getTrip();
+  const day = t ? t.days[curDayIdx] : null;
+  if(!t || !day || !Array.isArray(day.stops) || day.stops.length < 2){ box.hidden = true; box.innerHTML = ""; return; }
+  const url = dayGmapUrl(day, dayDirMode);
+  if(!url){ box.hidden = true; box.innerHTML = ""; return; }
+  const sum = dayRouteSummary(day);
+  const pts = dayGmapPoints(day);
+  const sampled = pts.length > GMAP_MAX_WAYPOINTS + 2;
+  const nWp = Math.max(0, Math.min(GMAP_MAX_WAYPOINTS, pts.length - 2));
+  const modeLabels = [["transit", "대중교통"], ["walking", "도보"], ["driving", "차량·택시"]];
+  box.hidden = false;
+  box.innerHTML =
+    '<div class="drb-top">' +
+      '<div class="drb-sum">도로 기준 예상 약 <b>' + sum.roadKm.toFixed(1) + ' km</b> · <b>' + sum.min + '분</b>' +
+        '<span class="drb-note"> (직선 거리 보정 추정치' + (sum.inter ? ' · 도시 간 이동 별도 ' + sum.inter + '구간' : '') + ')</span></div>' +
+    '</div>' +
+    '<div class="drb-actions">' +
+      '<div class="drb-modes" role="tablist" aria-label="전체 경로 이동 수단">' +
+        modeLabels.map(function(m){ return '<button type="button" class="drb-mode' + (dayDirMode === m[0] ? ' active' : '') + '" data-dmode="' + m[0] + '" onclick="setDayDirMode(\'' + m[0] + '\')">' + m[1] + '</button>'; }).join("") +
+      '</div>' +
+      '<a class="drb-go" id="day-gmap-link" href="' + esc(url) + '" target="_blank" rel="noopener">이 날 전체 경로 (구글 지도) →</a>' +
+    '</div>' +
+    '<div class="drb-note">일정 ' + pts.length + '곳을 순서 그대로 연결 · 출발 1 · 경유지 ' + nWp + ' · 도착 1' + (sampled ? ' (구글 지도 경유지 한도에 맞춰 핵심 지점만 추림)' : '') + '</div>';
 }
 
 /* ── 장소 리치 상세 카드 ── */
@@ -5883,16 +6213,16 @@ function legPlanInfo(a, b, km){
     return { exact: true, mode: exact.mode, min: exact.min, fare: exact.fare, board: exact.board, alt: exact.alt || "", tip: exact.tip || "",
              note: "실시간 운행·운임은 옆 ‘길찾기 →’에서 한 번 더 확인하세요." };
   }
-  if(km <= 1.5){
+  if(info.mode === "walk"){
     return { exact: false, mode: "도보", min: "약 " + info.min + "분", fare: "무료",
-      board: "직선 거리 기준 예상 시간이에요. 실제 도보 경로·횡단보도는 옆 ‘길찾기 →’에서 확인하세요.",
+      board: "도로 우회를 반영한 약 " + info.roadKm.toFixed(1) + "km 기준 추정(4.5km/h + 신호 대기 2분)이에요. 실제 도보 경로·횡단보도는 옆 ‘길찾기 →’에서 확인하세요.",
       alt: (km >= 0.8) ? ("택시 약 " + info.taxiMin + "분 · " + legFareEstimate(km, "taxi")) : "",
       tip: "", note: "실시간 노선·운임은 옆 ‘길찾기 →’에서 확인하세요." };
   }
-  return { exact: false, mode: "대중교통 (지하철·버스)", min: "약 " + info.min + "분", fare: legFareEstimate(km, "transit"),
-    board: "출발지 근처 지하철역·버스 정류장에서 탑승하세요. 정확한 노선·승차 위치는 옆 ‘길찾기 →’에서 확인하면 돼요.",
+  return { exact: false, mode: (km > 15 ? "대중교통·광역 (전철·버스)" : "대중교통 (지하철·버스)"), min: "약 " + info.min + "분", fare: legFareEstimate(km, "transit"),
+    board: "도로 우회를 반영한 약 " + info.roadKm.toFixed(1) + "km 기준 추정(대기·환승 여유 포함)이에요. 출발지 근처 지하철역·버스 정류장에서 탑승하고, 정확한 노선·승차 위치는 옆 ‘길찾기 →’에서 확인하세요.",
     alt: "택시 약 " + info.taxiMin + "분 · " + legFareEstimate(km, "taxi"), tip: "",
-    note: "실시간 노선·운임은 옆 ‘길찾기 →’에서 확인하세요. (거리 기준 추정치예요)" };
+    note: "실시간 노선·운임은 옆 ‘길찾기 →’에서 확인하세요. (도로 거리 보정 추정치예요)" };
 }
 function legPanelHTML(a, b, km){
   if(b && b.legNote){
@@ -5928,7 +6258,8 @@ function toggleLegPanel(dayIdx, idx){
 /* ── 다음 장소로 길찾기 ── */
 function legRowHTML(a, b, dayIdx, idx){
   const km = haversineKm({ lat: a.lat, lng: a.lng }, { lat: b.lat, lng: b.lng });
-  const nm = b.short || shortFromTitle(b.title);
+  const mBagNm = String((b && b.title) || "").match(/^숙소 짐 보관\s*·\s*체크인 전\s*\((.+)\)$/);
+  const nm = mBagNm ? ("숙소 짐 보관 · " + mBagNm[1]) : (b.short || shortFromTitle(b.title));
   const pid = "leg-panel-" + dayIdx + "-" + idx, tid = "leg-toggle-" + dayIdx + "-" + idx;
   return '<div class="leg-wrap">' +
     '<div class="leg-row">' +
@@ -5952,21 +6283,21 @@ function openDirForLeg(dayIdx, idx){
   const toName = db.name || b.title || "도착지";
   document.getElementById("dir-from-name").textContent = fromName;
   document.getElementById("dir-to-name").textContent = toName;
-  document.getElementById("dir-dist").textContent = ((km < 0.03) ? "거의 같은 자리예요" : distPhrase(km)) + " · 실제 도로 거리와는 달라요";
+  document.getElementById("dir-dist").textContent = ((km < 0.03) ? "거의 같은 자리예요" : ("직선 " + (km < 1 ? Math.round(km * 1000) + "m" : km.toFixed(1) + "km") + " · " + distPhrase(km))) + " · 도로 거리 보정 추정치";
   const hasA = typeof a.lat === "number" && isFinite(a.lat) && typeof a.lng === "number" && isFinite(a.lng);
   const hasB = typeof b.lat === "number" && isFinite(b.lat) && typeof b.lng === "number" && isFinite(b.lng);
   const origin = hasA ? (Number(a.lat).toFixed(6) + "," + Number(a.lng).toFixed(6)) : encodeURIComponent(fromName);
   const dest = hasB ? (Number(b.lat).toFixed(6) + "," + Number(b.lng).toFixed(6)) : encodeURIComponent(toName);
-  const recMode = (km <= 1.5) ? "walking" : "transit";
+  const recMode = (km <= 1.2) ? "walking" : "transit";
   document.querySelectorAll("#dir-link-pool .dm-col").forEach(function(col){
     const mode = col.dataset.mode;
     col.href = "https://www.google.com/maps/dir/?api=1&origin=" + origin + "&destination=" + dest + "&travelmode=" + mode;
     col.setAttribute("aria-label", col.querySelector(".dm-lbl").textContent + " 길찾기 · " + fromName + " → " + toName + " (구글 지도)");
     col.classList.toggle("is-rec", mode === recMode);
-    col.classList.toggle("is-warn", mode === "walking" && km > 1.5);
+    col.classList.toggle("is-warn", mode === "walking" && km > 1.2);
   });
   const wnote = document.querySelector('#dir-link-pool .dm-col[data-mode="walking"] .dm-note');
-  if(wnote) wnote.textContent = (km > 1.5) ? ("직선 " + km.toFixed(1) + "km · 참고용") : "";
+  if(wnote) wnote.textContent = (km > 1.2) ? ("직선 " + km.toFixed(1) + "km · 참고용") : "";
   const box = document.querySelector("#dir-modal .modal-box"); if(box) box.scrollTop = 0;
   document.getElementById("dir-modal").classList.add("open");
 }
@@ -6286,6 +6617,8 @@ function spotTimeBucket(stop){
   if(/(공항\s*출국|공항\s*이동|귀국|공항\s*반납|공항\s*출발|역\s*출발)/.test(title)) return 6;
   if(/체크아웃/.test(title)) return 0;
   if(/^숙소\s*·/.test(title)) return 5;
+  if(/^(?:숙소\s*)?짐\s*보관/.test(title)) return 0;              // v3.9.7: 짐 보관은 도착 직후 고정
+  if(/→.+이동/.test(title)) return 0;                             // v3.9.7: 도시 간 이동(체크아웃 다음) 고정
   if(/(도착|조식|아침)/.test(t) || (/공항/.test(title) && title.indexOf("→") >= 0)) return 0;
   if(/(저녁|디너|모츠나베|야타이|포장마차|야시장|야경|야간\s*(?:쇼|산책|명소|조명|전망|풍경)|분수쇼|라이트업|이자카야|나이트|크루즈|펍)/.test(t) ||
      /(^|[\s·,(\/])바(\s|·|\)|$)/.test(t) || /(^|[\s·,(\/])술(\s|·|\)|$)/.test(t)) return 4;
@@ -6304,7 +6637,7 @@ function nearestNeighborOrder(arr, prev){
   while(rest.length){
     let bi = 0, bd = Infinity;
     for(let i = 0; i < rest.length; i++){
-      const dd = (cur && hasStopCoord(cur) && hasStopCoord(rest[i])) ? haversineKm(cur, rest[i]) : i * 1e-6;
+      const dd = (cur && hasStopCoord(cur) && hasStopCoord(rest[i])) ? legRoadKm(haversineKm(cur, rest[i])) : i * 1e-6;
       if(dd < bd - 1e-12){ bd = dd; bi = i; }
     }
     const nx = rest.splice(bi, 1)[0];
@@ -6315,13 +6648,13 @@ function nearestNeighborOrder(arr, prev){
 function orderStopsByBucket(stops, seedPt){
   if(!Array.isArray(stops) || stops.length < 2) return (stops || []).slice();
   const byB = {};
-  stops.forEach(function(s){ const b = spotTimeBucket(s); if(!byB[b]) byB[b] = []; byB[b].push(s); });
+  stops.forEach(function(s){ const b = bucketRouteKey(s); if(!byB[b]) byB[b] = []; byB[b].push(s); });
   const keys = Object.keys(byB).map(Number).sort(function(a, b){ return a - b; });
   const out = [];
   let prev = (seedPt && hasStopCoord(seedPt)) ? seedPt : null;
   keys.forEach(function(b){
     let arr = byB[b].slice();
-    if(b !== 0 && b !== 6) arr = nearestNeighborOrder(arr, prev);
+    if(b !== 0 && b !== 60 && b !== 40) arr = nearestNeighborOrder(arr, prev);
     arr.forEach(function(s){ out.push(s); });
     prev = arr[arr.length - 1];
   });
@@ -6402,6 +6735,7 @@ function dayStartMin(day){
 }
 function isArrivalStop(s){
   const t = String((s && s.title) || "");
+  if(/^(?:아침|점심|저녁)\s*·/.test(t)) return false;   // v3.9.7: 식사 자리(공항 카페·공항 저녁 등)는 도착·출발 고정 항목이 아니다
   return /(공항|도착|출발|터미널|시내로|시내 이동)/.test(t) && !/출국/.test(t);
 }
 function isDepartureStop(s){
@@ -6457,9 +6791,9 @@ function findInsertIndex(dayStops, cand){
     const prev = k > 0 ? dayStops[k - 1] : null;
     const next = k < n ? dayStops[k] : null;
     let d = 0;
-    if(prev && hasStopCoord(prev)) d += haversineKm(prev, cand);
-    if(next && hasStopCoord(next)) d += haversineKm(cand, next);
-    if(prev && next && hasStopCoord(prev) && hasStopCoord(next)) d -= haversineKm(prev, next);
+    if(prev && hasStopCoord(prev)) d += legRoadKm(haversineKm(prev, cand));
+    if(next && hasStopCoord(next)) d += legRoadKm(haversineKm(cand, next));
+    if(prev && next && hasStopCoord(prev) && hasStopCoord(next)) d -= legRoadKm(haversineKm(prev, next));
     deltas[k] = d;
     if(d < minDelta) minDelta = d;
   }
@@ -6548,7 +6882,7 @@ function saveTimeEdit(){
 }
 function routeLenOf(arr){
   let s = 0;
-  for(let i = 1; i < arr.length; i++) s += haversineKm(arr[i - 1], arr[i]);
+  for(let i = 1; i < arr.length; i++) s += legRoadKm(haversineKm(arr[i - 1], arr[i]));   // v3.9.7: 도로 보정 거리
   return s;
 }
 function bestRouteOrder(stops){
@@ -6568,7 +6902,7 @@ function bestRouteOrder(stops){
     const dmat = [];
     for(let i = 0; i < n; i++){
       dmat.push([]);
-      for(let j = 0; j < n; j++) dmat[i].push(i === j ? 0 : haversineKm(coord[i], coord[j]));
+      for(let j = 0; j < n; j++) dmat[i].push(i === j ? 0 : legRoadKm(haversineKm(coord[i], coord[j])));
     }
     for(let i = 0; i < n; i++) dp[(1 << i) * n + i] = 0;
     for(let mask = 1; mask < SIZE; mask++){
@@ -6603,7 +6937,7 @@ function bestRouteOrder(stops){
     while(rest.length){
       let bi = 0, bd = Infinity;
       for(let i = 0; i < rest.length; i++){
-        const d = haversineKm(order[order.length - 1], rest[i]);
+        const d = legRoadKm(haversineKm(order[order.length - 1], rest[i]));
         if(d < bd){ bd = d; bi = i; }
       }
       order.push(rest.splice(bi, 1)[0]);
@@ -6623,12 +6957,19 @@ function bestRouteOrder(stops){
   if(stops.indexOf(rev[0]) < stops.indexOf(order[0])) order = rev;
   return order.concat(fixed);
 }
-/* v3.7: 시간대 버킷 순서를 지킨 상태에서 버킷 내부를 최단 거리로 정렬(버킷 0·6은 원래 순서 고정) */
+/* v3.7: 시간대 버킷 순서를 지킨 상태에서 버킷 내부를 최단 거리로 정렬(버킷 0·6은 원래 순서 고정)
+   v3.9.7: 도로 보정 거리(legRoadKm)로 정렬 · 저녁 식사(40)를 야경·야간(41)보다 먼저 고정
+     아침 → 오전 명소 → 점심 → 오후 → 저녁 → 야간 → 숙소 → 출국 */
+function bucketRouteKey(stop){
+  const b = spotTimeBucket(stop);
+  if(b === 4) return /^(?:아침|점심|저녁)\s*·/.test(String((stop && stop.title) || "")) ? 40 : 41;
+  return b * 10;
+}
 function bestBucketRouteOrder(stops){
   const n = stops.length;
   if(n < 2) return stops.slice();
   if(!stops.every(hasStopCoord)) return orderStopsByBucket(stops, null);
-  const buckets = stops.map(spotTimeBucket);
+  const buckets = stops.map(bucketRouteKey);
   const keys = [];
   buckets.forEach(function(b){ if(keys.indexOf(b) < 0) keys.push(b); });
   keys.sort(function(a, b){ return a - b; });
@@ -6643,7 +6984,7 @@ function bestBucketRouteOrder(stops){
   }
   const seqs = keys.map(function(k){
     const g = stops.filter(function(_, i){ return buckets[i] === k; });
-    if(k === 0 || k === 6 || g.length > 7) return [g.slice()];
+    if(k === 0 || k === 60 || k === 40 || g.length > 7) return [g.slice()];
     return perms(g);
   });
   const total = seqs.reduce(function(a, s){ return a * s.length; }, 1);
