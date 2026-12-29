@@ -511,6 +511,8 @@ table.tbl tr.total td{font-weight:800;border-bottom:0;color:var(--accent);font-s
 .att-opt:disabled{opacity:.55;cursor:default}
 .att-note{font-size:11.5px;color:var(--muted);line-height:1.45;margin:2px 0 0}
 .att-empty{font-size:13px;color:var(--muted);padding:14px 12px;border:1px dashed var(--line);border-radius:12px;text-align:center;line-height:1.55}
+/* v3.9.5: 일정에 모두 담긴 추천 목록 — 깔끔한 1줄 안내 */
+.rec-empty{font-size:12.5px;color:var(--muted);padding:12px;border:1px dashed var(--line);border-radius:12px;text-align:center;line-height:1.55;word-break:keep-all;background:var(--surface)}
 
 /* v3: 예약 시트 */
 .bk-box{max-width:460px}
@@ -968,7 +970,7 @@ table.pm-menu td:last-child{text-align:right;white-space:nowrap;font-weight:800;
       <div class="settle-notice" id="rec-notice" role="status" aria-live="polite"></div>
       <!-- v3.9.4: 추천 관광명소 → 추천 식사 → 추천 숙소 순으로 배치 -->
       <h3 class="sub-h" id="rec-attr-h">추천 관광명소</h3>
-      <p class="rec-note" id="rec-attr-note"><b>+ 일정에 추가</b>로 원하는 날의 알맞은 시간대에 넣거나, <b>일정 바꾸기</b>로 그날 일정의 다른 장소와 바로 바꿀 수 있어요.</p>
+      <p class="rec-note" id="rec-attr-note">위 일정에 아직 없는 명소만 보여줘요. <b>+ 일정에 추가</b>로 원하는 날의 알맞은 시간대에 넣거나, <b>일정 바꾸기</b>로 그날 일정의 다른 장소와 바로 바꿀 수 있어요.</p>
       <div id="rec-attractions"></div>
       <h3 class="sub-h" id="rec-food-h">추천 식사</h3>
       <div id="rec-foods"></div>
@@ -3872,8 +3874,8 @@ function renderPlan(){
       parts.push('<div class="stop ' + (s.done ? "done" : "") + ' ' + (s.id === selectedStopId ? "selected" : "") + '" data-sid="' + esc(s.id) + '" data-idx="' + idx + '">' +
         '<div class="st-left">' +
           '<div class="st-num">' + (idx + 1) + '</div>' +
-          '<button class="mv" type="button" ' + (idx === 0 ? "disabled" : "") + ' onclick="moveStop(' + idx + ',-1)" aria-label="위로 이동">↑</button>' +
-          '<button class="mv" type="button" ' + (idx === day.stops.length - 1 ? "disabled" : "") + ' onclick="moveStop(' + idx + ',1)" aria-label="아래로 이동">↓</button>' +
+          '<button class="mv" type="button" ' + (canMoveStop(day, idx, -1) ? "" : "disabled ") + 'onclick="moveStop(' + idx + ',-1)" aria-label="위로 이동" title="위로 이동">↑</button>' +
+          '<button class="mv" type="button" ' + (canMoveStop(day, idx, 1) ? "" : "disabled ") + 'onclick="moveStop(' + idx + ',1)" aria-label="아래로 이동" title="아래로 이동">↓</button>' +
         '</div>' +
         '<div class="st-body">' +
           '<div class="st-top">' +
@@ -3906,16 +3908,38 @@ function renderPlan(){
   renderMap();
 }
 function setDay(i){ curDayIdx = i; selectedStopId = null; renderPlan(); }
+/* v3.9.5: 공항 도착·체크아웃은 맨 앞, 공항 출국은 맨 끝에 고정 — 이동 가능한 항목끼리만 순서를 바꾼다 */
+function isPinnedStop(stop, idx, total){
+  if(!stop) return false;
+  const ttl = String(stop.title || "");
+  if(idx === 0 && (isArrivalStop(stop) || /체크아웃/.test(ttl))) return true;
+  if(idx === total - 1 && isDepartureStop(stop)) return true;
+  return false;
+}
+function canMoveStop(day, idx, delta){
+  if(!day || !Array.isArray(day.stops)) return false;
+  const n = day.stops.length, j = idx + delta;
+  if(idx < 0 || idx >= n || j < 0 || j >= n) return false;
+  if(isPinnedStop(day.stops[idx], idx, n)) return false;
+  if(isPinnedStop(day.stops[j], j, n)) return false;
+  return true;
+}
 function moveStop(idx, delta){
   const t = getTrip(); if(!t) return;
   const day = t.days[curDayIdx];
+  if(!day || !Array.isArray(day.stops)) return;
+  const n = day.stops.length, j = idx + delta;
+  if(!canMoveStop(day, idx, delta)){
+    if(j >= 0 && j < n && (isPinnedStop(day.stops[idx], idx, n) || isPinnedStop(day.stops[j], j, n)))
+      showToast("공항 도착·출국·체크아웃 일정은 맨 앞·맨 끝에 고정되어 있어요");
+    return;
+  }
   const arr = day.stops;
-  const j = idx + delta;
-  if(j < 0 || j >= arr.length) return;
   const anchor = dayStartMin(day);
   const tmp = arr[idx]; arr[idx] = arr[j]; arr[j] = tmp;
-  recalcDayTimes(day, anchor, { from: Math.min(idx, j) });
+  recalcDayTimes(day, anchor, { force: true });   // v3.9.5: 수동 고정 시간도 새 순서에 맞춰 다시 계산
   saveTrips(); renderPlan();
+  showToast("순서 변경 · 시간과 이동시간을 다시 맞췄어요");
 }
 function toggleStopDone(idx){
   const t = getTrip(); if(!t) return;
@@ -5016,22 +5040,29 @@ function renderRecSection(){
     return;
   }
   const attrs = attractionList(p);
-  if(cnt) cnt.textContent = cd.name + " · 관광명소 " + attrs.length + "곳 · 식사 " + p.foods.length + "곳 · 숙소 " + p.hotels.length + "곳";
+  const attrRows = attrs.map(function(a){ return { a: a, inDays: attractionDaysOf(t, a.item) }; });
+  /* v3.9.5: 위 일정(모든 일차)에 이미 들어간 명소·식사는 추천 목록에서 숨긴다 — 빼거나 교체하면 다시 나타남 */
+  const availAttrs = attrRows.filter(function(r){ return r.inDays.length === 0; });
+  const availFoods = p.foods.map(function(f, i){ return { f: f, i: i }; }).filter(function(x){
+    const ft = "식사 · " + x.f.name;
+    return !t.days.some(function(d){ return (d.stops || []).some(function(s){ return s.title === ft; }); });
+  });
+  if(cnt) cnt.textContent = cd.name + " · " + (availAttrs.length ? "추가 가능 명소 " + availAttrs.length + "곳" : "명소 모두 포함") + " · " + (availFoods.length ? "식사 " + availFoods.length + "곳" : "식사 모두 포함") + " · 숙소 " + p.hotels.length + "곳";
   if(fh) fh.textContent = "추천 식사 — " + cd.name;
   if(hh) hh.textContent = "추천 숙소 — " + cd.name;
   if(ah) ah.textContent = "추천 관광명소 — " + cd.name;
   const dayStops = (t.days[curDayIdx] && t.days[curDayIdx].stops) || [];
-  fbox.innerHTML = p.foods.map(function(f, i){
-    const added = dayStops.some(function(s){ return s.title === ("식사 · " + f.name); });
-    return '<div class="rec-item ' + (added ? "added" : "") + '">' +
-      '<div class="rec-top"><span class="rec-name">' + esc(f.name) + '</span>' + recRatingBadgeHTML(cd.name, "food", f) + (added ? '<span class="tag">일정에 담음</span>' : '') + '</div>' +
+  fbox.innerHTML = availFoods.length ? availFoods.map(function(x){
+    const f = x.f, i = x.i;
+    return '<div class="rec-item">' +
+      '<div class="rec-top"><span class="rec-name">' + esc(f.name) + '</span>' + recRatingBadgeHTML(cd.name, "food", f) + '</div>' +
       '<div class="rec-sub">' + esc(f.menu) + '</div>' +
       '<div class="rec-meta"><b>' + esc(f.price) + '</b> · ' + esc(f.area) + '<br>' + esc(f.tip) + '</div>' +
       '<div class="rec-actions">' +
         '<button class="btn-soft" type="button" onclick="addRecToPlan(decodeURIComponent(\'' + encId(cd.name) + '\'),\'food\',' + i + ')">+ 일정에 담기</button>' +
         '<button class="btn-soft book" type="button" onclick="openBook(decodeURIComponent(\'' + encId(cd.name) + '\'),\'food\',' + i + ')">예약하기</button>' +
       '</div></div>';
-  }).join("");
+  }).join("") : '<div class="rec-empty">' + (p.foods.length ? '추천 식사가 모두 위 일정에 들어가 있어요. 위 일정에서 빼면 여기에 다시 나타나요.' : '이 도시는 추천 식사 데이터가 없어요.') + '</div>';
   hbox.innerHTML = p.hotels.map(function(h, i){
     const added = dayStops.some(function(s){ return s.title === ("숙소 · " + h.name); });
     return '<div class="rec-item ' + (added ? "added" : "") + '">' +
@@ -5045,26 +5076,29 @@ function renderRecSection(){
         '<button class="btn-soft book" type="button" onclick="openBook(decodeURIComponent(\'' + encId(cd.name) + '\'),\'hotel\',' + i + ')">예약하기</button>' +
       '</div></div>';
   }).join("");
+  const attrNote = document.getElementById("rec-attr-note");
   if(abox){
     const cid = encId(cd.name);
-    abox.innerHTML = attrs.length ? attrs.map(function(a){
-      const it = a.item;
-      const inDays = attractionDaysOf(t, it);
-      const added = inDays.length > 0;
-      const dayLbl = added ? (inDays.map(function(d){ return (d + 1); }).join("·") + "일차") : "";
-      const costTxt = Number(it.cost) > 0 ? esc(fmt(Number(it.cost))) + "/인" : "무료";
-      return '<div class="rec-item att' + (added ? " added" : "") + '" data-att-idx="' + a.idx + '" data-att-title="' + esc(it.title) + '">' +
-        '<div class="rec-top"><span class="rec-name">' + esc(it.title) + '</span>' + recRatingBadgeHTML(cd.name, "pool", it) + (added ? '<span class="tag">일정에 있음 · ' + esc(dayLbl) + '</span>' : '') + '</div>' +
-        '<div class="rec-sub">' + esc(it.short || "") + '</div>' +
-        '<div class="rec-meta"><b>' + costTxt + '</b> · ' + esc(stripTheme(it.memo || "")) + '</div>' +
-        '<div class="rec-actions">' +
-          (added
-            ? '<button class="btn-soft add on" type="button" disabled aria-label="일정에 있음">✓ 추가됨</button>'
-            : '<button class="btn-soft add" type="button" onclick="openAttAdd(decodeURIComponent(\'' + cid + '\'),' + a.idx + ')">+ 일정에 추가</button>') +
-          '<button class="btn-soft swap" type="button" onclick="openAttSwap(decodeURIComponent(\'' + cid + '\'),' + a.idx + ')">일정 바꾸기</button>' +
-          '<button class="btn-soft detail" type="button" onclick="openAttractionDetail(decodeURIComponent(\'' + cid + '\'),' + a.idx + ')">상세</button>' +
-        '</div></div>';
-    }).join("") : '<div class="muted">이 도시는 추천 관광명소 데이터가 없어요.</div>';
+    if(!attrs.length){
+      abox.innerHTML = '<div class="muted">이 도시는 추천 관광명소 데이터가 없어요.</div>';
+    } else if(!availAttrs.length){
+      abox.innerHTML = '<div class="rec-empty">추천 관광명소가 모두 위 일정에 들어가 있어요. 위 일정에서 빼거나 교체하면 여기에 다시 나타나요.</div>';
+    } else {
+      abox.innerHTML = availAttrs.map(function(r){
+        const a = r.a, it = a.item;
+        const costTxt = Number(it.cost) > 0 ? esc(fmt(Number(it.cost))) + "/인" : "무료";
+        return '<div class="rec-item att" data-att-idx="' + a.idx + '" data-att-title="' + esc(it.title) + '">' +
+          '<div class="rec-top"><span class="rec-name">' + esc(it.title) + '</span>' + recRatingBadgeHTML(cd.name, "pool", it) + '</div>' +
+          '<div class="rec-sub">' + esc(it.short || "") + '</div>' +
+          '<div class="rec-meta"><b>' + costTxt + '</b> · ' + esc(stripTheme(it.memo || "")) + '</div>' +
+          '<div class="rec-actions">' +
+            '<button class="btn-soft add" type="button" onclick="openAttAdd(decodeURIComponent(\'' + cid + '\'),' + a.idx + ')">+ 일정에 추가</button>' +
+            '<button class="btn-soft swap" type="button" onclick="openAttSwap(decodeURIComponent(\'' + cid + '\'),' + a.idx + ')">일정 바꾸기</button>' +
+            '<button class="btn-soft detail" type="button" onclick="openAttractionDetail(decodeURIComponent(\'' + cid + '\'),' + a.idx + ')">상세</button>' +
+          '</div></div>';
+      }).join("");
+    }
+    if(attrNote) attrNote.hidden = !availAttrs.length;
   }
 }
 
