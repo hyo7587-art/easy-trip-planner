@@ -3,4 +3,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hyo7587-art.github.io/easy-trip-planner/sitemap.xml
+Sitemap: https://easy-trip-planner.pages.dev/sitemap.xml

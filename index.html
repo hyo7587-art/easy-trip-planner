@@ -1,21 +1,22 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- v3.10.0: 수익화 1단계 기반 — OG/Twitter/canonical/JSON-LD · robots/sitemap · 푸터 법적 고지 모달(개인정보·이용약관·제휴 안내) · EASY_TRIP_CONFIG(제휴 토글·분석 키 비움) · 아고다/트립닷컴 도시·날짜 검색 딥링크 · 준비물 탭 제휴 슬롯(기본 숨김) · __ET_TRACK 메모리 링버퍼 -->
+<!-- v3.10.1: 정본 주소 Cloudflare Pages 전환 + 개인정보처리방침 문구 정확화(동행 이름 로컬 저장·예약 링크 파라미터) · v3.10.0: 수익화 1단계 기반 — OG/Twitter/canonical/JSON-LD · robots/sitemap · 푸터 법적 고지 모달(개인정보·이용약관·제휴 안내) · EASY_TRIP_CONFIG(제휴 토글·분석 키 비움) · 아고다/트립닷컴 도시·날짜 검색 딥링크 · 준비물 탭 제휴 슬롯(기본 숨김) · __ET_TRACK 메모리 링버퍼 -->
 <!-- v3.9.9: 번역 안내 문구 현실화(번역 앱 '지원되는 링크 열기' 끄기 안내) + DeepL 보조 버튼(지원 언어만 자동 노출) -->
 <!-- v3.9.8: 번역기 링크 Android intent(Chrome 강제) 일원화 + target 제거 · '다른 언어로 번역' 11개 버튼 삭제 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>쉽게 여행 하자</title>
 <meta name="description" content="전 세계 65개 도시 추천 코스·경비 정산·구글 지도 길찾기까지 한 화면에 담은 여행 플래너">
+<!-- v3.10.1: 정본 주소 = Cloudflare Pages (https://easy-trip-planner.pages.dev/) -->
 <!-- v3.10.0: 검색·SNS 기본 인프라 (사이트 주소 변경 시 canonical·og:url·og:image 3곳 교체) -->
-<link rel="canonical" href="https://hyo7587-art.github.io/easy-trip-planner/">
+<link rel="canonical" href="https://easy-trip-planner.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="쉽게 여행 하자">
 <meta property="og:title" content="쉽게 여행 하자 — 전 세계 65개 도시 일정·지도·경비 한 화면">
 <meta property="og:description" content="전 세계 65개 도시(34개국) 추천 코스·동선 약도·경비 정산·준비물 체크리스트·현지어 번역까지 한 화면에서 만드는 무료 여행 플래너. 설치 없이 브라우저에서 바로 열고, 만든 일정은 이 기기에만 저장돼요.">
-<meta property="og:url" content="https://hyo7587-art.github.io/easy-trip-planner/">
-<meta property="og:image" content="https://hyo7587-art.github.io/easy-trip-planner/img/og-preview.png">
+<meta property="og:url" content="https://easy-trip-planner.pages.dev/">
+<meta property="og:image" content="https://easy-trip-planner.pages.dev/img/og-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="쉽게 여행 하자 — 전 세계 65개 도시 일정·지도·경비 한 화면">
@@ -23,14 +24,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="쉽게 여행 하자 — 전 세계 65개 도시 일정·지도·경비 한 화면">
 <meta name="twitter:description" content="전 세계 65개 도시(34개국) 추천 코스·동선 약도·경비 정산·준비물 체크리스트·현지어 번역까지 한 화면에서 만드는 무료 여행 플래너. 설치 없이 브라우저에서 바로 열고, 만든 일정은 이 기기에만 저장돼요.">
-<meta name="twitter:image" content="https://hyo7587-art.github.io/easy-trip-planner/img/og-preview.png">
+<meta name="twitter:image" content="https://easy-trip-planner.pages.dev/img/og-preview.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "쉽게 여행 하자",
   "alternateName": "Easy Trip Planner",
-  "url": "https://hyo7587-art.github.io/easy-trip-planner/",
+  "url": "https://easy-trip-planner.pages.dev/",
   "description": "전 세계 65개 도시(34개국) 추천 코스·동선 약도·경비 정산·준비물 체크리스트·현지어 번역까지 한 화면에서 만드는 무료 여행 플래너. 설치 없이 브라우저에서 바로 열고, 만든 일정은 이 기기에만 저장돼요.",
   "applicationCategory": "TravelApplication",
   "applicationSubCategory": "TravelPlanner",
@@ -38,7 +39,7 @@
   "browserRequirements": "최신 브라우저(Chrome · Safari · Edge · Firefox)",
   "inLanguage": "ko",
   "isAccessibleForFree": true,
-  "image": "https://hyo7587-art.github.io/easy-trip-planner/img/og-preview.png",
+  "image": "https://easy-trip-planner.pages.dev/img/og-preview.png",
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -1338,7 +1339,7 @@ table.pm-menu td:last-child{text-align:right;white-space:nowrap;font-weight:800;
       <span class="foot-sep" aria-hidden="true">·</span>
       <button type="button" onclick="openLegal('affiliate')">제휴 안내</button>
     </div>
-    <p class="foot-ver">쉽게 여행 하자 <span class="mono">v3.10.0</span> · 전 세계 65개 도시 34개국</p>
+    <p class="foot-ver">쉽게 여행 하자 <span class="mono">v3.10.1</span> · 전 세계 65개 도시 34개국</p>
   </footer>
 </div>
 
@@ -1581,11 +1582,11 @@ table.pm-menu td:last-child{text-align:right;white-space:nowrap;font-weight:800;
    v3.10.0) EASY_TRIP_CONFIG · 경량 이벤트 계측 훅
    - affiliates.*.enabled = false / ID 빈 값 → 제휴 링크·제휴 영역 비노출, 일반 검색 링크로 안전 동작
    - analytics.* 키가 모두 빈 값 → 외부 스크립트 로드·전송 0건 (이벤트는 메모리 링버퍼에만 기록)
-   - 사이트 주소를 옮기면(예: Cloudflare Pages) siteUrl 한 곳과 <head> canonical/og:url/og:image,
+   - 정본 주소(Cloudflare Pages)를 옮기면 siteUrl 한 곳과 <head> canonical/og:url/og:image,
      robots.txt·sitemap.xml의 주소를 함께 교체하세요.
    ===================================================================== */
 window.EASY_TRIP_CONFIG = {
-  siteUrl: "https://hyo7587-art.github.io/easy-trip-planner/",
+  siteUrl: "https://easy-trip-planner.pages.dev/",
   analytics: {
     gaMeasurementId: "",
     cloudflareBeaconToken: "",
@@ -7491,7 +7492,7 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
   }
 
   /* ── 4) 법적 고지 모달 ── */
-  var LEGAL_DOCS = {"privacy": {"title": "개인정보처리방침", "html": "<p class=\"legal-lead\">「쉽게 여행 하자」(이하 \"앱\")는 회원가입·로그인이 없고, 이용자의 개인정보를 서버로 수집·전송하지 않습니다.</p>\n<h4>1. 서버로 보내는 정보</h4>\n<p>없습니다. 이 앱은 정적 웹페이지(GitHub Pages)로 동작하며 자체 서버나 데이터베이스가 없습니다. 이름·전화번호·이메일·계정 정보를 입력받는 칸도 없습니다.</p>\n<h4>2. 기기 브라우저에만 저장되는 정보(localStorage)</h4>\n<p>입력한 내용은 이용자 기기의 브라우저 저장소(localStorage)에만 남고 외부로 전송되지 않습니다. 저장 항목은 다음과 같습니다.</p>\n<ul>\n<li><b>easy_trips_v1 · easy_active_trip</b> — 여행 일정(여행지·날짜·인원·테마·일정 항목·준비물 체크리스트)</li>\n<li><b>easy_comp_v2_*</b> — 동행자 이름(이용자가 직접 입력한 경우)</li>\n<li><b>easy_exp_v2_*</b> — 경비·정산 내역</li>\n<li><b>easy_diary_v2_* · easy_diary_photo_v2_*</b> — 한줄 일기와 이용자가 첨부한 사진</li>\n<li><b>easy_fx_over_v2</b> — 환율 직접 수정값</li>\n<li><b>easy_book_last</b> — 마지막으로 열어 본 숙소·식당의 예약 바로가기 기록(도시·이름·시세·시간)</li>\n</ul>\n<p>이 값들은 브라우저의 “인터넷 사용 기록·사이트 데이터 삭제”로 언제든 지울 수 있으며, 지우면 앱 안의 여행 기록도 함께 사라집니다.</p>\n<h4>3. 외부 서비스로 이동하는 링크</h4>\n<p>아래 버튼은 외부 사이트·앱을 새 창으로 엽니다. 누르면 해당 서비스의 개인정보처리방침이 적용되며, 이 앱은 그 서비스가 처리하는 정보를 알 수 없습니다.</p>\n<ul>\n<li>지도·길찾기: Google 지도</li>\n<li>번역: Google 번역, 네이버 파파고, DeepL</li>\n<li>숙소·식당 예약 바로가기: Booking.com, 아고다, 트립닷컴, 야놀자, 캐치테이블, 타베로그</li>\n</ul>\n<h4>4. 이용 통계·광고</h4>\n<p>현재 이 앱은 방문 통계 도구, 광고, 제휴 추적 스크립트를 불러오지 않습니다. 앱 안에서 기록하는 이용 이벤트(<code>__ET_EVENTS</code>)는 메모리에만 임시로 남고 외부로 보내지 않습니다. 향후 통계 도구를 켜게 되면 이 방침을 먼저 갱신해 알립니다.</p>\n<h4>5. 문의 및 시행일</h4>\n<p>앱에 관한 문의는 <a href=\"https://github.com/hyo7587-art/easy-trip-planner/issues\" target=\"_blank\" rel=\"noopener\">GitHub 저장소 이슈</a>로 받습니다. 시행일: 2026년 12월 31일.</p>"}, "terms": {"title": "이용약관", "html": "<p class=\"legal-lead\">「쉽게 여행 하자」를 이용하면 아래 내용에 동의한 것으로 봅니다.</p>\n<h4>1. 서비스 내용</h4>\n<p>이 앱은 여행지별 추천 일정, 동선 약도, 경비 계산, 준비물 체크리스트, 번역·지도 링크를 무료로 제공하는 정보 도우미입니다. 예약·결제를 직접 대행하거나 중개하지 않습니다.</p>\n<h4>2. 정보의 정확성과 변동</h4>\n<p>영업시간, 요금, 환율, 휴무일, 교통편, 입장료 등은 현지 사정에 따라 예고 없이 바뀔 수 있습니다. 표시된 시세·소요 시간·이동 거리는 참고용 추정치입니다. 출발 전 공식 홈페이지·예약처에서 최신 정보를 확인해 주세요.</p>\n<h4>3. 예약·결제의 책임</h4>\n<p>예약과 결제는 외부 플랫폼(Booking.com, 아고다, 트립닷컴, 야놀자, 캐치테이블, 타베로그 등)에서 이루어지며, 그 계약과 책임은 해당 플랫폼 및 사업자에게 있습니다. 결제·취소·환불 관련 분쟁은 해당 플랫폼의 약관과 고객센터를 통해 해결해야 합니다.</p>\n<h4>4. 저장 데이터와 책임의 한계</h4>\n<p>여행 기록은 이용자의 브라우저에만 저장됩니다. 브라우저 데이터 삭제, 기기 변경, 브라우저 초기화 등으로 기록이 사라질 수 있으며, 앱은 이를 복구할 수 없습니다. 중요한 내용은 따로 보관해 주세요.</p>\n<h4>5. 금지 행위</h4>\n<p>앱의 동작을 방해하거나 콘텐츠를 무단으로 복제·재배포하는 행위는 허용되지 않습니다.</p>\n<h4>6. 책임의 한계와 준거법</h4>\n<p>이 앱은 무료 정보 도우미로, 이용자의 여행 결과나 외부 링크 이용으로 생긴 손해에 대해 고의·중과실이 없는 한 책임을 지지 않습니다. 이 약관은 대한민국 법률을 따릅니다.</p>\n<h4>7. 변경</h4>\n<p>약관이 바뀌면 이 화면을 통해 고지합니다. 시행일: 2026년 12월 31일.</p>"}, "affiliate": {"title": "제휴 안내", "html": "<p class=\"legal-lead\">이 앱은 수익화를 준비하면서 제휴(어필리에이트) 안내를 투명하게 표시하는 것을 원칙으로 합니다.</p>\n<h4>1. 현재 상태</h4>\n<p>지금 이 앱에는 <b>경제적 대가를 받는 제휴 링크가 하나도 활성화되어 있지 않습니다.</b> 숙소 예약 시트의 아고다·트립닷컴 링크는 이용자가 고른 도시와 날짜를 그대로 채워 주는 <b>일반 검색 링크</b>이며, 제휴 ID가 붙어 있지 않아 이용자가 예약해도 운영자는 어떤 수수료도 받지 않습니다.</p>\n<h4>2. 앞으로 제휴 링크를 켤 때</h4>\n<ul>\n<li>제휴 프로그램(쿠팡 파트너스, 아고다, 트립닷컴, 마이리얼트립 등)의 링크를 켜는 즉시, 그 링크가 보이는 위치 옆에 경제적 이해관계(대가성) 문구를 함께 표시합니다.</li>\n<li>쿠팡 파트너스 문구: “이 안내에는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받는 링크가 포함될 수 있습니다.”</li>\n<li>준비물 탭의 제휴 추천 영역은 현재 숨김 상태이며, 켤 때 위 대가성 문구를 자동으로 함께 표시합니다.</li>\n<li>이 안내 화면도 활성화된 제휴 프로그램과 해당 위치를 반영해 갱신합니다.</li>\n</ul>\n<h4>3. 표시 기준</h4>\n<p>운영자는 「추천·보증 등에 관한 표시·광고 심사지침」에 따라, 제휴 링크를 통해 수수료를 받을 수 있다는 사실을 링크와 가까운 곳에 명확히 표시합니다. 상품 가격과 조건은 각 플랫폼이 표시하는 내용이 기준입니다.</p>\n<p>시행일: 2026년 12월 31일.</p>"}};
+  var LEGAL_DOCS = {"privacy": {"title": "개인정보처리방침", "html": "<p class=\"legal-lead\">「쉽게 여행 하자」(이하 \"앱\")는 회원가입·로그인이 없고, 운영자의 서버로 이용자 개인정보를 수집·전송하지 않습니다.</p>\n<h4>1. 수집하지 않는 정보와 외부로 전달되는 정보</h4>\n<p>회원가입 정보(계정·연락처·결제 정보)는 수집하지 않으며, 입력한 동행 이름은 기기 브라우저의 localStorage에만 저장되어 외부 서버로 전송되지 않습니다. 외부 숙소 예약 링크를 클릭할 때만 선택한 도시·날짜·성인 인원 조건이 URL 파라미터로 해당 예약 서비스에 전달됩니다.</p>\n<p>이 앱은 정적 웹페이지(Cloudflare Pages 호스팅)로 동작하며 자체 서버나 데이터베이스가 없습니다. 가입·로그인 절차가 없고 전화번호·이메일·계정·결제 정보를 입력받는 칸도 없습니다. 경비 정산을 위해 직접 입력한 동행 이름은 정산 표시용으로 그 기기의 브라우저에만 저장됩니다.</p>\n<h4>2. 기기 브라우저에만 저장되는 정보(localStorage)</h4>\n<p>입력한 내용은 이용자 기기의 브라우저 저장소(localStorage)에만 남고 외부로 전송되지 않습니다. 저장 항목은 다음과 같습니다.</p>\n<ul>\n<li><b>easy_trips_v1 · easy_active_trip</b> — 여행 일정(여행지·날짜·인원·테마·일정 항목·준비물 체크리스트)</li>\n<li><b>easy_comp_v2_*</b> — 동행 이름(이용자가 직접 입력한 경우)</li>\n<li><b>easy_exp_v2_*</b> — 경비·정산 내역</li>\n<li><b>easy_diary_v2_* · easy_diary_photo_v2_*</b> — 한줄 일기와 이용자가 첨부한 사진</li>\n<li><b>easy_fx_over_v2</b> — 환율 직접 수정값</li>\n<li><b>easy_book_last</b> — 마지막으로 열어 본 숙소·식당의 예약 바로가기 기록(도시·이름·시세·시간)</li>\n</ul>\n<p>이 값들은 브라우저의 “인터넷 사용 기록·사이트 데이터 삭제”로 언제든 지울 수 있으며, 지우면 앱 안의 여행 기록도 함께 사라집니다.</p>\n<h4>3. 외부 서비스로 이동하는 링크</h4>\n<p>아래 버튼은 외부 사이트·앱을 새 창으로 엽니다. 누르면 해당 서비스의 개인정보처리방침이 적용되며, 이 앱은 그 서비스가 처리하는 정보를 알 수 없습니다.</p>\n<ul>\n<li>지도·길찾기: Google 지도</li>\n<li>번역: Google 번역, 네이버 파파고, DeepL</li>\n<li>숙소·식당 예약 바로가기: Booking.com, 아고다, 트립닷컴, 야놀자, 캐치테이블, 타베로그</li>\n</ul>\n<p><b>숙소 예약 링크(아고다·트립닷컴)</b>를 누르면 앱에 입력된 도시·체크인/체크아웃 날짜·성인 인원이 URL 파라미터로 해당 예약 서비스에 전달되어 검색 결과가 열립니다. 동행 이름 등 개인을 식별하는 정보는 함께 전달되지 않으며, 전달된 뒤의 정보 처리는 각 서비스의 개인정보처리방침을 따릅니다.</p>\n<h4>4. 이용 통계·광고</h4>\n<p>현재 이 앱은 방문 통계 도구, 광고, 제휴 추적 스크립트를 불러오지 않습니다. 앱 안에서 기록하는 이용 이벤트(<code>__ET_EVENTS</code>)는 메모리에만 임시로 남고 외부로 보내지 않습니다. 향후 통계 도구를 켜게 되면 이 방침을 먼저 갱신해 알립니다.</p>\n<h4>5. 문의 및 시행일</h4>\n<p>앱에 관한 문의는 <a href=\"https://github.com/hyo7587-art/easy-trip-planner/issues\" target=\"_blank\" rel=\"noopener\">GitHub 저장소 이슈</a>로 받습니다. 시행일: 2026년 12월 31일.</p>"}, "terms": {"title": "이용약관", "html": "<p class=\"legal-lead\">「쉽게 여행 하자」를 이용하면 아래 내용에 동의한 것으로 봅니다.</p>\n<h4>1. 서비스 내용</h4>\n<p>이 앱은 여행지별 추천 일정, 동선 약도, 경비 계산, 준비물 체크리스트, 번역·지도 링크를 무료로 제공하는 정보 도우미입니다. 예약·결제를 직접 대행하거나 중개하지 않습니다.</p>\n<h4>2. 정보의 정확성과 변동</h4>\n<p>영업시간, 요금, 환율, 휴무일, 교통편, 입장료 등은 현지 사정에 따라 예고 없이 바뀔 수 있습니다. 표시된 시세·소요 시간·이동 거리는 참고용 추정치입니다. 출발 전 공식 홈페이지·예약처에서 최신 정보를 확인해 주세요.</p>\n<h4>3. 예약·결제의 책임</h4>\n<p>예약과 결제는 외부 플랫폼(Booking.com, 아고다, 트립닷컴, 야놀자, 캐치테이블, 타베로그 등)에서 이루어지며, 그 계약과 책임은 해당 플랫폼 및 사업자에게 있습니다. 결제·취소·환불 관련 분쟁은 해당 플랫폼의 약관과 고객센터를 통해 해결해야 합니다.</p>\n<h4>4. 저장 데이터와 책임의 한계</h4>\n<p>여행 기록은 이용자의 브라우저에만 저장됩니다. 브라우저 데이터 삭제, 기기 변경, 브라우저 초기화 등으로 기록이 사라질 수 있으며, 앱은 이를 복구할 수 없습니다. 중요한 내용은 따로 보관해 주세요.</p>\n<h4>5. 금지 행위</h4>\n<p>앱의 동작을 방해하거나 콘텐츠를 무단으로 복제·재배포하는 행위는 허용되지 않습니다.</p>\n<h4>6. 책임의 한계와 준거법</h4>\n<p>이 앱은 무료 정보 도우미로, 이용자의 여행 결과나 외부 링크 이용으로 생긴 손해에 대해 고의·중과실이 없는 한 책임을 지지 않습니다. 이 약관은 대한민국 법률을 따릅니다.</p>\n<h4>7. 변경</h4>\n<p>약관이 바뀌면 이 화면을 통해 고지합니다. 시행일: 2026년 12월 31일.</p>"}, "affiliate": {"title": "제휴 안내", "html": "<p class=\"legal-lead\">이 앱은 수익화를 준비하면서 제휴(어필리에이트) 안내를 투명하게 표시하는 것을 원칙으로 합니다.</p>\n<h4>1. 현재 상태</h4>\n<p>지금 이 앱에는 <b>경제적 대가를 받는 제휴 링크가 하나도 활성화되어 있지 않습니다.</b> 숙소 예약 시트의 아고다·트립닷컴 링크는 이용자가 고른 도시와 날짜를 그대로 채워 주는 <b>일반 검색 링크</b>이며, 제휴 ID가 붙어 있지 않아 이용자가 예약해도 운영자는 어떤 수수료도 받지 않습니다.</p>\n<h4>2. 앞으로 제휴 링크를 켤 때</h4>\n<ul>\n<li>제휴 프로그램(쿠팡 파트너스, 아고다, 트립닷컴, 마이리얼트립 등)의 링크를 켜는 즉시, 그 링크가 보이는 위치 옆에 경제적 이해관계(대가성) 문구를 함께 표시합니다.</li>\n<li>쿠팡 파트너스 문구: “이 안내에는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받는 링크가 포함될 수 있습니다.”</li>\n<li>준비물 탭의 제휴 추천 영역은 현재 숨김 상태이며, 켤 때 위 대가성 문구를 자동으로 함께 표시합니다.</li>\n<li>이 안내 화면도 활성화된 제휴 프로그램과 해당 위치를 반영해 갱신합니다.</li>\n</ul>\n<h4>3. 표시 기준</h4>\n<p>운영자는 「추천·보증 등에 관한 표시·광고 심사지침」에 따라, 제휴 링크를 통해 수수료를 받을 수 있다는 사실을 링크와 가까운 곳에 명확히 표시합니다. 상품 가격과 조건은 각 플랫폼이 표시하는 내용이 기준입니다.</p>\n<p>시행일: 2026년 12월 31일.</p>"}};
   window.openLegal = function(key){
     var doc = LEGAL_DOCS[key];
     if(!doc) return;

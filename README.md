@@ -2,7 +2,7 @@
 
 전 세계 65개 도시(34개국)의 추천 코스·경비 정산·구글 지도 길찾기까지 한 화면에 담은 여행 플래너입니다.
 
-**바로 열기:** https://hyo7587-art.github.io/easy-trip-planner/
+**바로 열기:** https://easy-trip-planner.pages.dev/
 
 ## 주요 기능
 
@@ -22,10 +22,10 @@
 
 ## 구성
 
-정적 사이트입니다. `index.html` + `img/`(대표 이미지 `og-preview.png` 포함) + `icons/` + `manifest.json` + `sw.js` + `robots.txt` + `sitemap.xml`.
+정적 사이트입니다. `index.html` + `img/`(대표 이미지 `og-preview.png` 포함) + `icons/` + `manifest.json` + `sw.js` + `robots.txt` + `sitemap.xml`. 정본 배포는 Cloudflare Pages(`https://easy-trip-planner.pages.dev/`)이며, 이 저장소의 `main` 브랜치와 연결돼 있습니다.
 
 ## 설정 (`window.EASY_TRIP_CONFIG`, `index.html`)
 
-- `siteUrl` — 사이트 주소. 옮기면(예: Cloudflare Pages) 이 값과 `<head>`의 `canonical`·`og:url`·`og:image`, `robots.txt`의 Sitemap, `sitemap.xml`의 `<loc>`만 바꾸면 됩니다.
+- `siteUrl` — 사이트 주소(정본 `https://easy-trip-planner.pages.dev/`). 옮기면 이 값과 `<head>`의 `canonical`·`og:url`·`og:image`, `robots.txt`의 Sitemap, `sitemap.xml`의 `<loc>`만 바꾸면 됩니다.
 - `analytics` — `gaMeasurementId` · `cloudflareBeaconToken` · `amplitudeApiKey`. 비어 있으면 외부 스크립트를 부르지 않습니다.
 - `affiliates` — `myrealtrip` · `agoda` · `tripcom` · `coupang`. `enabled: false` 또는 ID가 비어 있으면 제휴 링크 없이 일반 검색 링크로 동작하고, 준비물 탭 제휴 영역은 숨겨집니다. 켜면 해당 위치에 대가성 문구가 함께 표시됩니다.
