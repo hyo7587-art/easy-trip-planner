@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 쉽게 여행 하자 — sitemap.xml
+     사이트 주소가 바뀌면(예: Cloudflare Pages·커스텀 도메인 이전) 아래 <loc> 한 곳만 교체하세요. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://hyo7587-art.github.io/easy-trip-planner/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
