@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
+<!-- v3.9.8: 번역기 링크 Android intent(Chrome 강제) 일원화 + target 제거 · '다른 언어로 번역' 11개 버튼 삭제 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>쉽게 여행 하자</title>
@@ -407,11 +408,6 @@ table.tbl tr.total td{font-weight:800;border-bottom:0;color:var(--accent);font-s
 .pack-chip{display:inline-block;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin:0 4px 4px 0;font-weight:600;color:var(--ink)}
 .fx-eq{font-size:13px;font-weight:700;color:var(--ink);background:var(--surface-2);border-radius:10px;padding:8px 11px;margin-bottom:10px;line-height:1.5}
 .fx-result{font-size:14px;font-weight:800;color:var(--accent);margin:0 0 8px;min-height:21px}
-.tr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-@media(min-width:620px){.tr-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.tr-link{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:48px;padding:8px 12px;border-radius:11px;background:var(--blue-soft);color:var(--blue);font-size:13.5px;font-weight:700;text-decoration:none}
-.tr-link small{font-weight:600;font-size:12px;line-height:1.2;text-align:right}
-.tr-link:active{transform:scale(.98)}
 
 /* v3: 여행지 선택(권역→나라→도시→추가 도시) */
 .pick-lbl{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:var(--ink);margin:10px 0 4px}
@@ -627,9 +623,6 @@ body[data-tab]:not([data-tab="setup"]) .share-note{display:none}
 #acc-translate .acc-h-sub{color:var(--accent)}
 #acc-translate .acc-arrow{color:var(--accent)}
 #acc-translate .acc-body{border-top-color:var(--accent)}
-#acc-translate .tr-link{border:2px solid var(--accent);background:var(--surface);color:var(--accent);padding:8px 10px;gap:4px}
-#acc-translate .tr-link span{font-size:13px}
-#acc-translate .tr-link small{font-size:11.5px}
 .tr-now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tr-big{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:58px;padding:10px 12px;border-radius:12px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);text-decoration:none;text-align:left}
 .tr-big.back{background:var(--surface);color:var(--accent)}
@@ -645,7 +638,6 @@ body[data-tab]:not([data-tab="setup"]) .share-note{display:none}
 .tr-papago-row{display:flex;margin:8px 0 0}
 .tr-big.pg{width:100%;background:var(--surface);color:var(--ink);border-color:#03C75A}
 .tr-big.pg:active{transform:scale(.98);background:var(--accent-soft)}
-.tr-sub-h{font-size:12.5px;font-weight:800;color:var(--muted);margin:12px 0 0}
 
 /* 지역별 에티켓 — 이번 여행지 카드 펼침 · 나머지 접힘 */
 .et-card .et-head{width:100%;min-height:48px;padding:0;margin:0;border:0;background:transparent;color:var(--ink);font-family:inherit;font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer}
@@ -1191,23 +1183,8 @@ table.pm-menu td:last-child{text-align:right;white-space:nowrap;font-weight:800;
           <div class="tr-now" id="tr-now"></div>
           <div class="tr-papago-row" id="tr-papago"></div>
           <p class="tr-now-note" id="tr-now-note"></p>
-          <div class="tr-web-row"><a class="tr-web" id="tr-web" href="https://translate.google.com/m?sl=ko&amp;tl=ja&amp;mui=sl" target="_blank" rel="noopener">빈 화면으로 웹 번역기 열기</a></div>
+          <div class="tr-web-row"><a class="tr-web" id="tr-web" href="https://translate.google.com/?sl=ko&amp;tl=ja&amp;op=translate" target="_blank" rel="noopener">빈 화면으로 웹 번역기 열기</a></div>
           <p class="tr-app-note" id="tr-app-note">※ 안드로이드 번역 앱이 언어를 무시해, 크롬 웹으로 자동 열려 현지어를 고정합니다.</p>
-          <h3 class="tr-sub-h">다른 언어로 번역</h3>
-          <div class="tr-grid" id="tr-grid">
-            <a class="tr-link" data-tl="en" href="https://translate.google.com/?sl=ko&tl=en&op=translate" target="_blank" rel="noopener"><span>영어</span><small>English</small></a>
-            <a class="tr-link" data-tl="ja" href="https://translate.google.com/?sl=ko&tl=ja&op=translate" target="_blank" rel="noopener"><span>일본어</span><small>日本語</small></a>
-            <a class="tr-link" data-tl="zh-TW" href="https://translate.google.com/?sl=ko&tl=zh-TW&op=translate" target="_blank" rel="noopener"><span>중국어 번체</span><small>繁體中文</small></a>
-            <a class="tr-link" data-tl="zh-CN" href="https://translate.google.com/?sl=ko&tl=zh-CN&op=translate" target="_blank" rel="noopener"><span>중국어 간체</span><small>简体中文</small></a>
-            <a class="tr-link" data-tl="th" href="https://translate.google.com/?sl=ko&tl=th&op=translate" target="_blank" rel="noopener"><span>태국어</span><small>ไทย</small></a>
-            <a class="tr-link" data-tl="vi" href="https://translate.google.com/?sl=ko&tl=vi&op=translate" target="_blank" rel="noopener"><span>베트남어</span><small>Tiếng Việt</small></a>
-            <a class="tr-link" data-tl="fr" href="https://translate.google.com/?sl=ko&tl=fr&op=translate" target="_blank" rel="noopener"><span>프랑스어</span><small>Français</small></a>
-            <a class="tr-link" data-tl="es" href="https://translate.google.com/?sl=ko&tl=es&op=translate" target="_blank" rel="noopener"><span>스페인어</span><small>Español</small></a>
-            <a class="tr-link" data-tl="it" href="https://translate.google.com/?sl=ko&tl=it&op=translate" target="_blank" rel="noopener"><span>이탈리아어</span><small>Italiano</small></a>
-            <a class="tr-link" data-tl="de" href="https://translate.google.com/?sl=ko&tl=de&op=translate" target="_blank" rel="noopener"><span>독일어</span><small>Deutsch</small></a>
-            <a class="tr-link" data-tl="tr" href="https://translate.google.com/?sl=ko&tl=tr&op=translate" target="_blank" rel="noopener"><span>튀르키예어</span><small>Türkçe</small></a>
-            <a class="tr-link" data-tl="ar" href="https://translate.google.com/?sl=ko&tl=ar&op=translate" target="_blank" rel="noopener"><span>아랍어</span><small>العربية</small></a>
-          </div>
         </div>
       </div>
     </div>
@@ -5139,7 +5116,10 @@ function trUrl(sl, tl){
   }
   return web;
 }
-function trWebUrl(sl, tl){ return "https://translate.google.com/m?sl=" + sl + "&tl=" + tl + "&mui=sl"; }
+/* v3.9.8: 웹 번역기 보조 링크도 trUrl과 동일 규칙(Android intent→Chrome 강제 · 비Android 깔끔한 https)으로 일원화 */
+function trWebUrl(sl, tl){ return trUrl(sl, tl); }
+/* v3.9.8: Android intent 링크에는 target을 붙이지 않는다(일부 브라우저·웹뷰에서 가로채기/무시 방지) */
+function trTargetAttr(){ return TR_IS_ANDROID ? "" : ' target="_blank" rel="noopener"'; }
 /* 파파고 원탭 보조 — Papago가 지원하는 언어만 연결 */
 const PAPAGO_LANG = { "ja": "ja", "zh-TW": "zh-TW", "zh-CN": "zh-CN", "en": "en", "th": "th", "vi": "vi", "id": "id", "hi": "hi", "fr": "fr", "it": "it", "es": "es", "pt": "pt", "de": "de", "ar": "ar" };
 function papagoUrl(code){ const pk = PAPAGO_LANG[code]; return pk ? ("https://papago.naver.com/?sk=ko&tk=" + pk) : ""; }
@@ -5153,18 +5133,18 @@ function renderTranslateLinks(){
   let code = L.code, locLabel = L.label, note = "";
   if(code === "ko"){
     code = "en"; locLabel = "영어";
-    note = josa(destName, "는") + " 국내 여행지예요 · 기본으로 영어 ↔ 한국어 번역을 열어 둬요. 아래에서 다른 언어를 고를 수 있어요.";
+    note = josa(destName, "는") + " 국내 여행지예요 · 기본으로 영어 ↔ 한국어 번역을 열어 둬요.";
   } else if(!L.country){
-    note = josa(destName, "는") + " 추천 목록에 없는 여행지라 기본 영어로 열어요. 아래에서 다른 언어를 고를 수 있어요.";
+    note = josa(destName, "는") + " 추천 목록에 없는 여행지라 기본 영어로 열어요.";
   } else {
     note = destName + " 여행지(" + L.country + ")의 현지 언어는 " + locLabel + " · 버튼을 누르면 구글 번역이 " + locLabel + "로 바로 열려요.";
   }
   box.innerHTML =
-    '<a class="tr-big go" id="tr-ko-local" data-sl="ko" data-tl="' + esc(code) + '" href="' + esc(trUrl("ko", code)) + '" target="_blank" rel="noopener">' +
+    '<a class="tr-big go" id="tr-ko-local" data-sl="ko" data-tl="' + esc(code) + '" href="' + esc(trUrl("ko", code)) + '"' + trTargetAttr() + '>' +
       '<span class="tr-big-t">한국어 → ' + esc(locLabel) + '</span>' +
       '<span class="tr-big-s">한국어를 ' + esc(locLabel) + '로 번역</span>' +
     '</a>' +
-    '<a class="tr-big back" id="tr-local-ko" data-sl="' + esc(code) + '" data-tl="ko" href="' + esc(trUrl(code, "ko")) + '" target="_blank" rel="noopener">' +
+    '<a class="tr-big back" id="tr-local-ko" data-sl="' + esc(code) + '" data-tl="ko" href="' + esc(trUrl(code, "ko")) + '"' + trTargetAttr() + '>' +
       '<span class="tr-big-t">' + esc(locLabel) + ' → 한국어</span>' +
       '<span class="tr-big-s">' + esc(locLabel) + '를 한국어로 번역</span>' +
     '</a>';
@@ -5181,13 +5161,10 @@ function renderTranslateLinks(){
   const noteEl = document.getElementById("tr-now-note"); if(noteEl) noteEl.textContent = note;
   const subEl = document.getElementById("tr-acc-sub"); if(subEl) subEl.textContent = locLabel + " 자동";
   const webEl = document.getElementById("tr-web");
-  if(webEl){ webEl.href = trWebUrl("ko", code); webEl.setAttribute("data-tl", code); }
-  /* v3.9.6: 아래 '다른 언어로 번역' 12개 링크도 같은 규칙(Android intent · 비Android 깔끔한 빈 화면)으로 맞춘다 */
-  document.querySelectorAll("#tr-grid .tr-link").forEach(function(a){
-    const tl = a.dataset.tl;
-    a.href = trUrl("ko", tl);
-    a.hidden = (tl === code);
-  });
+  if(webEl){
+    webEl.href = trWebUrl("ko", code); webEl.setAttribute("data-tl", code);
+    if(TR_IS_ANDROID) webEl.removeAttribute("target"); else webEl.setAttribute("target", "_blank");
+  }
 }
 
 /* =====================================================================
