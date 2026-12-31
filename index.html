@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
+<!-- v3.9.9: 번역 안내 문구 현실화(번역 앱 '지원되는 링크 열기' 끄기 안내) + DeepL 보조 버튼(지원 언어만 자동 노출) -->
 <!-- v3.9.8: 번역기 링크 Android intent(Chrome 강제) 일원화 + target 제거 · '다른 언어로 번역' 11개 버튼 삭제 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -638,6 +639,11 @@ body[data-tab]:not([data-tab="setup"]) .share-note{display:none}
 .tr-papago-row{display:flex;margin:8px 0 0}
 .tr-big.pg{width:100%;background:var(--surface);color:var(--ink);border-color:#03C75A}
 .tr-big.pg:active{transform:scale(.98);background:var(--accent-soft)}
+/* v3.9.9: DeepL 보조 버튼 — 지원 언어일 때만 노출 */
+.tr-deepl-row{display:flex;margin:8px 0 0}
+.tr-deepl-row[hidden]{display:none}
+.tr-big.dp{width:100%;background:var(--surface);color:var(--ink);border-color:var(--accent)}
+.tr-big.dp:active{transform:scale(.98);background:var(--accent-soft)}
 
 /* 지역별 에티켓 — 이번 여행지 카드 펼침 · 나머지 접힘 */
 .et-card .et-head{width:100%;min-height:48px;padding:0;margin:0;border:0;background:transparent;color:var(--ink);font-family:inherit;font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer}
@@ -1182,9 +1188,10 @@ table.pm-menu td:last-child{text-align:right;white-space:nowrap;font-weight:800;
           <p class="muted" style="margin:0 0 8px">이번 여행지 국가 언어로 바로 열려요. 버튼을 누르면 현지 언어가 고정된 빈 번역 화면이 열려요.</p>
           <div class="tr-now" id="tr-now"></div>
           <div class="tr-papago-row" id="tr-papago"></div>
+          <div class="tr-deepl-row" id="tr-deepl" hidden></div>
           <p class="tr-now-note" id="tr-now-note"></p>
           <div class="tr-web-row"><a class="tr-web" id="tr-web" href="https://translate.google.com/?sl=ko&amp;tl=ja&amp;op=translate" target="_blank" rel="noopener">빈 화면으로 웹 번역기 열기</a></div>
-          <p class="tr-app-note" id="tr-app-note">※ 안드로이드 번역 앱이 언어를 무시해, 크롬 웹으로 자동 열려 현지어를 고정합니다.</p>
+          <p class="tr-app-note" id="tr-app-note">※ 안드로이드에 구글 번역 앱이 설치돼 있으면 언어가 고정되지 않을 수 있어요. 앱 정보 → 기본으로 열기 → '지원되는 링크 열기'를 끄거나 위 파파고·DeepL 버튼을 이용해 주세요.</p>
         </div>
       </div>
     </div>
@@ -5123,6 +5130,9 @@ function trTargetAttr(){ return TR_IS_ANDROID ? "" : ' target="_blank" rel="noop
 /* 파파고 원탭 보조 — Papago가 지원하는 언어만 연결 */
 const PAPAGO_LANG = { "ja": "ja", "zh-TW": "zh-TW", "zh-CN": "zh-CN", "en": "en", "th": "th", "vi": "vi", "id": "id", "hi": "hi", "fr": "fr", "it": "it", "es": "es", "pt": "pt", "de": "de", "ar": "ar" };
 function papagoUrl(code){ const pk = PAPAGO_LANG[code]; return pk ? ("https://papago.naver.com/?sk=ko&tk=" + pk) : ""; }
+/* v3.9.9: DeepL 원탭 보조 — DeepL이 지원하는 언어만 연결(미지원 언어는 버튼 자동 숨김) */
+const DEEPL_LANG = { "ja": "ja", "en": "en-us", "zh-TW": "zh-hant", "zh-CN": "zh-hans", "fr": "fr", "de": "de", "es": "es", "it": "it", "pt": "pt-pt", "nl": "nl", "tr": "tr", "ar": "ar", "id": "id", "cs": "cs", "hu": "hu", "el": "el" };
+function deeplUrl(code){ const dk = DEEPL_LANG[code]; return dk ? ("https://www.deepl.com/translator#ko/" + dk + "/") : ""; }
 function renderTranslateLinks(){
   const box = document.getElementById("tr-now");
   if(!box) return;
@@ -5157,6 +5167,17 @@ function renderTranslateLinks(){
           '<span class="tr-big-s">네이버 파파고 · 한국어 ↔ ' + esc(locLabel) + '</span>' +
         '</a>')
       : "";
+  }
+  const dpBox = document.getElementById("tr-deepl");
+  if(dpBox){
+    const dpUrl = deeplUrl(code);
+    dpBox.innerHTML = dpUrl
+      ? ('<a class="tr-big dp" id="tr-deepl-link" data-tl="' + esc(DEEPL_LANG[code]) + '" href="' + esc(dpUrl) + '" target="_blank" rel="noopener">' +
+          '<span class="tr-big-t">DeepL로 열기 (한국어 ↔ ' + esc(locLabel) + ')</span>' +
+          '<span class="tr-big-s">DeepL 번역 · 한국어 ↔ ' + esc(locLabel) + '</span>' +
+        '</a>')
+      : "";
+    dpBox.hidden = !dpUrl;
   }
   const noteEl = document.getElementById("tr-now-note"); if(noteEl) noteEl.textContent = note;
   const subEl = document.getElementById("tr-acc-sub"); if(subEl) subEl.textContent = locLabel + " 자동";
